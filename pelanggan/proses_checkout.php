@@ -3,6 +3,7 @@ session_start();
 require_once __DIR__ . '/../includes/conn.php';
 require_once __DIR__ . '/../includes/ongkir_service.php';
 require_once __DIR__ . '/../includes/stock_reservation.php';
+require_once __DIR__ . '/../includes/alamat_validator.php';
 
 if (!isset($_SESSION['user']) || ($_SESSION['role'] ?? '') !== 'pelanggan' || !isset($_SESSION['id_pelanggan'])) {
     header("Location: ../login.php");
@@ -89,10 +90,16 @@ $ongkirEtd     = trim((string)($_POST['ongkir_etd'] ?? '-'));
 
 if (
     $destination === false || $destination === null || $destination <= 0 ||
+    $destinationLabel === '' ||
     $ongkirKurir === '' || $ongkirService === '' ||
     $ongkirHarga === false || $ongkirHarga === null || $ongkirHarga < 0
 ) {
     redirectCheckoutError("Checkout gagal: pilih lokasi tujuan dan layanan pengiriman terlebih dahulu.", $old_input);
+}
+
+$konflikWilayah = cek_konflik_wilayah_alamat($alamat, $destinationLabel);
+if ($konflikWilayah !== null) {
+    redirectCheckoutError("Checkout gagal: " . $konflikWilayah, $old_input);
 }
 
 try {

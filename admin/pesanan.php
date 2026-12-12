@@ -151,48 +151,10 @@ function buildAdminPesananUrl(array $overrides, string $filter_status, string $s
 <title>Pesanan Masuk - Beautyland</title>
 
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/global.css">
-<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/sidebar.css">
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/global.css?v=<?= @filemtime(__DIR__ . '/../assets/css/global.css') ?: '1' ?>">
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/sidebar.css?v=<?= @filemtime(__DIR__ . '/../assets/css/sidebar.css') ?: '1' ?>">
 
 <style>
-body{
-    font-family:'DM Sans',sans-serif;
-    background-color:#fbf6f8;
-    display:flex;
-    margin: 0;
-}
-
-.main{
-    flex:1;
-    padding:40px;
-    height:100vh;
-    overflow-y:auto;
-    box-sizing: border-box;
-}
-
-.topbar-modern{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-bottom:25px;
-    gap:20px;
-    flex-wrap:wrap;
-}
-
-.header-text h1{
-    font-family:'Playfair Display',serif;
-    font-size:28px;
-    color:#1a0a12;
-    margin-bottom:6px;
-    margin-top: 0;
-}
-
-.header-text p{
-    color:#8a6070;
-    font-size:14px;
-    margin:0;
-}
-
 .topbar-actions{
     display:flex;
     align-items:center;
@@ -207,78 +169,59 @@ body{
 }
 
 .filter-label{
+    font-family:var(--font-body);
     font-size:13px;
     font-weight:600;
-    color:#8a6070;
+    color:var(--text-secondary);
 }
 
 .filter-select{
     appearance:none;
     -webkit-appearance:none;
-    background-color:#ffffff;
+    background-color:var(--surface-glass-strong);
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a6070' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
     background-repeat:no-repeat;
     background-position:right 14px center;
     background-size:15px;
-    border:1px solid rgba(240,221,229,0.85);
-    border-radius:14px;
-    padding:12px 40px 12px 16px;
-    font-size:14px;
+    border-radius:999px;
+    padding:10px 40px 10px 16px;
+    font-size:13.5px;
     font-weight:600;
-    font-family:'DM Sans',sans-serif;
-    color:#1a0a12;
+    font-family:var(--font-body);
+    color:var(--text-main);
     cursor:pointer;
     outline:none;
-    box-shadow:0 4px 15px rgba(0,0,0,0.04);
-    transition:border-color 0.2s, box-shadow 0.2s;
-    min-width:210px;
-}
-
-.filter-select:hover,
-.filter-select:focus{
-    border-color:#ff4f81;
-    box-shadow:0 4px 15px rgba(255,79,129,0.12);
+    box-shadow:var(--shadow-soft);
+    min-width:205px;
 }
 
 .search-form{
     display:flex;
     align-items:center;
-    background:white;
-    border-radius:14px;
-    padding:5px 6px;
-    width:320px;
-    box-shadow:0 4px 15px rgba(0,0,0,0.04);
-    border:1px solid rgba(240,221,229,0.85);
+    width:310px;
 }
 
 .search-form input{
     flex:1;
     border:none;
     outline:none;
-    padding:9px 12px;
-    font-size:14px;
+    padding:8px 10px;
+    font-size:13.5px;
     background:transparent;
-    font-family:'DM Sans',sans-serif;
-    color:#1a0a12;
+    font-family:var(--font-body);
+    color:var(--text-main);
 }
 
 .search-form button{
-    width:38px;
-    height:38px;
+    width:36px;
+    height:36px;
     border:none;
-    border-radius:10px;
-    background:#ff4f81;
     color:white;
     display:flex;
     align-items:center;
     justify-content:center;
     cursor:pointer;
-    transition:0.2s;
     flex-shrink:0;
-}
-
-.search-form button:hover{
-    background:#e63e6d;
 }
 
 .pagination-bar{
@@ -288,7 +231,7 @@ body{
     gap:16px;
     margin-top:24px;
     padding-top:18px;
-    border-top:1px solid #f5e9ee;
+    border-top:1px solid var(--divider-line);
     flex-wrap:wrap;
 }
 
@@ -298,7 +241,7 @@ body{
     gap:16px;
     flex-wrap:wrap;
     font-size:13px;
-    color:#8a6070;
+    color:var(--text-muted);
 }
 
 .per-page-form{
@@ -310,24 +253,19 @@ body{
 .per-page-select{
     appearance:none;
     -webkit-appearance:none;
-    background-color:#fdf7f9;
+    background-color:var(--surface-soft);
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238a6070' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
     background-repeat:no-repeat;
     background-position:right 10px center;
     background-size:13px;
-    border:1px solid #f0dde5;
-    border-radius:8px;
-    padding:6px 28px 6px 10px;
+    border-radius:999px;
+    padding:6px 28px 6px 12px;
     font-size:13px;
     font-weight:600;
-    font-family:'DM Sans',sans-serif;
-    color:#1a0a12;
+    font-family:var(--font-body);
+    color:var(--text-main);
     cursor:pointer;
     outline:none;
-}
-
-.per-page-select:focus{
-    border-color:#ff4f81;
 }
 
 .pagination{
@@ -339,106 +277,87 @@ body{
 }
 
 .page-link{
-    padding:7px 12px;
-    border-radius:8px;
-    background:#fdf2f6;
-    color:#8a6070;
+    padding:7px 13px;
+    border-radius:999px;
+    background:var(--surface-soft);
+    color:var(--text-secondary);
     text-decoration:none;
-    font-size:13px;
+    font-size:12.5px;
     font-weight:600;
-    border:1px solid #f0dde5;
+    border:1px solid var(--border-subtle);
     transition:0.2s;
 }
 
 .page-link:hover{
-    background:#ffe3ec;
-    color:#ff4f81;
+    background:var(--primary-soft-bg);
+    color:var(--brand-primary);
+    border-color:var(--border-rose);
 }
 
 .page-link.active{
-    background:#ff4f81;
+    background:linear-gradient(135deg, var(--brand-rose), var(--brand-primary));
     color:#ffffff;
-    border-color:#ff4f81;
+    border-color:transparent;
 }
 
 .page-ellipsis{
     padding:7px 6px;
-    color:#8a6070;
+    color:var(--text-muted);
     font-size:13px;
 }
 
 .card-box{
-    background:#ffffff;
-    border-radius:20px;
-    padding:30px;
-    box-shadow:0 4px 15px rgba(0,0,0,0.02);
-    border:1px solid rgba(240,221,229,0.4);
+    border-radius:18px;
+    padding:24px 26px;
 }
 
 .card-header{
-    margin-bottom:20px;
+    margin-bottom:18px;
+    padding-bottom:12px;
+    border-bottom:1px solid var(--divider-line);
 }
 
 .card-header h3{
-    font-family:'Playfair Display',serif;
-    font-size:18px;
-    color:#1a0a12;
+    font-family:var(--font-display);
+    font-size:20px;
+    color:var(--text-main);
     margin: 0;
 }
 
-table{
-    width:100%;
-    border-collapse:collapse;
-}
-
-th{
-    text-align:left;
-    padding:15px 10px;
-    color:#a08892;
-    font-size:12px;
-    text-transform:uppercase;
-    letter-spacing:0.5px;
-    border-bottom:2px solid #f0f0f0;
-}
-
 td{
-    padding:15px 10px;
-    border-bottom:1px solid #f5f5f5;
+    padding:15px 14px;
     font-size:14px;
-    color:#444;
+    color:var(--text-secondary);
     vertical-align:middle;
 }
 
-tbody tr:hover{
-    background-color:#fcfcfc;
-}
-
 .badge-status{
-    padding:6px 12px;
-    border-radius:8px;
-    font-size:12px;
+    padding:5px 12px;
+    border-radius:999px;
+    font-family:var(--font-body);
+    font-size:11px;
     font-weight:600;
     display:inline-block;
 }
 
 .status-belum{
-    background:#fff5e6;
-    color:#f39c12;
+    background:var(--amber-soft-bg);
+    color:var(--amber-soft-text);
 }
 
 .status-lunas{
-    background:#eaffea;
-    color:#2ecc71;
+    background:var(--teal-soft-bg);
+    color:var(--teal-soft-text);
 }
 
 .status-batal{
-    background:#fef2f2;
-    color:#ef4444;
+    background:var(--danger-soft-bg);
+    color:var(--danger-soft-text);
 }
 
 .status-refund{
-    background:#e0f2fe;
-    color:#0284c7;
+    background:var(--ocean-soft-bg);
+    color:var(--ocean-soft-text);
 }
 </style>
 </head>
@@ -496,6 +415,7 @@ tbody tr:hover{
             <h3>Riwayat Transaksi</h3>
         </div>
 
+        <div class="table-responsive">
         <table>
             <thead>
                 <tr>
@@ -528,22 +448,22 @@ tbody tr:hover{
                 ?>
                 <tr>
                     <td>
-                        <strong style="color:#1a0a12;">TRX-00<?= (int)$row['id_transaksi']; ?></strong>
+                        <strong style="color:var(--text-main);">TRX-00<?= (int)$row['id_transaksi']; ?></strong>
                         <?php if (!empty($row['kode_pembayaran'])): ?>
-                            <div style="font-size:12px; color:#8a6070;"><?= htmlspecialchars((string)$row['kode_pembayaran'], ENT_QUOTES, 'UTF-8'); ?></div>
+                            <div style="font-size:12px; color:var(--text-muted);"><?= htmlspecialchars((string)$row['kode_pembayaran'], ENT_QUOTES, 'UTF-8'); ?></div>
                         <?php endif; ?>
                     </td>
                     <td><?= htmlspecialchars($tanggal, ENT_QUOTES, 'UTF-8'); ?></td>
                     <td>
-                        <span style="display:block; font-weight:600; color:#1a0a12;">
+                        <span style="display:block; font-weight:600; color:var(--text-main);">
                             <?= htmlspecialchars((string)$row['nama'], ENT_QUOTES, 'UTF-8'); ?>
                         </span>
-                        <span style="font-size:12px; color:#888;">
+                        <span style="font-size:12px; color:var(--text-muted);">
                             <?= htmlspecialchars((string)$row['no_hp'], ENT_QUOTES, 'UTF-8'); ?>
                         </span>
                     </td>
                     <td><?= htmlspecialchars($metode_label, ENT_QUOTES, 'UTF-8'); ?></td>
-                    <td style="font-weight:600; color:#ff4f81;">
+                    <td style="font-weight:600; color:var(--brand-primary);">
                         Rp <?= number_format((int)$row['total_harga'], 0, ',', '.'); ?>
                     </td>
                     <td>
@@ -562,6 +482,7 @@ tbody tr:hover{
             <?php endif; ?>
             </tbody>
         </table>
+        </div>
 
         <?php
         $start_item = $total_rows > 0 ? $offset + 1 : 0;

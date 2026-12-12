@@ -218,64 +218,28 @@ $top_5_produk = get_produk_terlaris($conn, 5);
 <title>Laporan Admin - Beautyland</title>
 
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/global.css">
-<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/sidebar.css">
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/global.css?v=<?= @filemtime(__DIR__ . '/../assets/css/global.css') ?: '1' ?>">
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/sidebar.css?v=<?= @filemtime(__DIR__ . '/../assets/css/sidebar.css') ?: '1' ?>">
 
 <style>
-body{
-    font-family:'DM Sans',sans-serif;
-    background-color:#fbf6f8;
-    display:flex;
-    margin: 0;
-}
-
-.main{
-    flex:1;
-    padding:40px;
-    height:100vh;
-    overflow-y:auto;
-    box-sizing: border-box;
-}
-
-.topbar-modern{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-bottom:25px;
-    gap:20px;
-    flex-wrap:wrap;
-}
-
-.header-text h1{
-    font-family:'Playfair Display',serif;
-    font-size:28px;
-    color:#1a0a12;
-    margin-bottom:6px;
-    margin-top: 0;
-}
-
-.header-text p{
-    color:#8a6070;
-    font-size:14px;
-    margin:0;
-}
-
 .section-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--divider-line);
     gap: 12px;
     flex-wrap: wrap;
 }
 
 .btn-print-sub {
-    background: #fdf2f6;
-    color: #ff4f81;
-    border: 1px solid #f0dde5;
-    padding: 8px 14px;
-    border-radius: 10px;
-    font-size: 13px;
+    background: var(--primary-soft-bg);
+    color: var(--brand-primary);
+    border: 1px solid var(--border-rose);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 12.5px;
     font-weight: 600;
     cursor: pointer;
     display: inline-flex;
@@ -285,105 +249,49 @@ body{
 }
 
 .btn-print-sub:hover {
-    background: #ff4f81;
+    background: var(--brand-primary);
     color: white;
 }
 
-.stats-grid{
-    display:grid;
-    grid-template-columns:repeat(4,1fr);
-    gap:20px;
-    margin-bottom:25px;
-}
-
-.stat-card{
-    background:#ffffff;
-    border-radius:20px;
-    padding:24px;
-    box-shadow:0 4px 15px rgba(0,0,0,0.02);
-    border:1px solid rgba(240,221,229,0.4);
-}
-
-.stat-card h3{
-    font-size:13px;
-    color:#8a6070;
-    margin-bottom:10px;
-    margin-top: 0;
-    font-weight:600;
-}
-
-.stat-card h1{
-    font-size:24px;
-    color:#ff4f81;
-    margin: 0;
-}
-
 .card-box{
-    background:#ffffff;
-    border-radius:20px;
-    padding:30px;
-    margin-top:25px;
-    box-shadow:0 4px 15px rgba(0,0,0,0.02);
-    border:1px solid rgba(240,221,229,0.4);
+    border-radius:18px;
+    padding:26px;
+    margin-top:24px;
     page-break-inside: avoid;
 }
 
 .section-title{
-    font-family:'Playfair Display',serif;
-    font-size:18px;
+    font-family:var(--font-display);
+    font-size:20px;
     font-weight:700;
-    color:#1a0a12;
+    color:var(--text-main);
     margin: 0;
 }
 
-table{
-    width:100%;
-    border-collapse:collapse;
-}
-
-th{
-    text-align:left;
-    padding:15px 10px;
-    color:#a08892;
-    font-size:12px;
-    text-transform:uppercase;
-    letter-spacing:0.5px;
-    border-bottom:2px solid #f0f0f0;
-}
-
 td{
-    padding:15px 10px;
-    border-bottom:1px solid #f5f5f5;
+    padding:14px;
     font-size:14px;
-    color:#444;
+    color:var(--text-secondary);
     vertical-align:middle;
 }
 
-tbody tr:hover{
-    background-color:#fcfcfc;
-}
-
 .badge{
-    padding:6px 12px;
-    border-radius:8px;
-    font-size:12px;
+    padding:5px 12px;
+    border-radius:999px;
+    font-family:var(--font-body);
+    font-size:11px;
     font-weight:600;
     display:inline-block;
 }
-
-.lunas{ background:#eaffea; color:#2ecc71; }
-.menunggu{ background:#fff5e6; color:#f39c12; }
-.batal{ background:#fef2f2; color:#ef4444; }
-.refund{ background:#e0f2fe; color:#0284c7; }
 
 .pagination-bar{
     display:flex;
     justify-content:space-between;
     align-items:center;
     gap:16px;
-    margin-top:24px;
+    margin-top:22px;
     padding-top:18px;
-    border-top:1px solid #f5e9ee;
+    border-top:1px solid var(--divider-line);
     flex-wrap:wrap;
 }
 
@@ -393,7 +301,7 @@ tbody tr:hover{
     gap:16px;
     flex-wrap:wrap;
     font-size:13px;
-    color:#8a6070;
+    color:var(--text-muted);
 }
 
 .per-page-form{
@@ -405,24 +313,19 @@ tbody tr:hover{
 .per-page-select{
     appearance:none;
     -webkit-appearance:none;
-    background-color:#fdf7f9;
+    background-color:var(--surface-soft);
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238a6070' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
     background-repeat:no-repeat;
     background-position:right 10px center;
     background-size:13px;
-    border:1px solid #f0dde5;
-    border-radius:8px;
-    padding:6px 28px 6px 10px;
+    border-radius:999px;
+    padding:6px 28px 6px 12px;
     font-size:13px;
     font-weight:600;
-    font-family:'DM Sans',sans-serif;
-    color:#1a0a12;
+    font-family:var(--font-body);
+    color:var(--text-main);
     cursor:pointer;
     outline:none;
-}
-
-.per-page-select:focus{
-    border-color:#ff4f81;
 }
 
 .pagination {
@@ -434,41 +337,39 @@ tbody tr:hover{
 }
 
 .page-link {
-    padding: 7px 12px;
-    border-radius: 8px;
-    background: #fdf2f6;
-    color: #8a6070;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: var(--surface-soft);
+    color: var(--text-secondary);
     text-decoration: none;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 600;
-    border: 1px solid #f0dde5;
+    border: 1px solid var(--border-subtle);
     transition: 0.2s;
 }
 
 .page-link:hover {
-    background: #ffe3ec;
-    color: #ff4f81;
+    background: var(--primary-soft-bg);
+    color: var(--brand-primary);
+    border-color: var(--border-rose);
 }
 
 .page-link.active {
-    background: #ff4f81;
+    background: linear-gradient(135deg, var(--brand-rose), var(--brand-primary));
     color: #ffffff;
-    border-color: #ff4f81;
+    border-color: transparent;
 }
 
 .page-ellipsis {
     padding: 7px 6px;
-    color: #8a6070;
+    color: var(--text-muted);
     font-size: 13px;
 }
 
-@media (max-width: 1024px) {
-    .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
 @media print {
+    .floating-header,
+    .mobile-nav-drawer,
+    .mobile-nav-backdrop,
     .sidebar,
     .btn-print-sub,
     .pagination-bar,
@@ -497,13 +398,13 @@ tbody tr:hover{
         border-bottom: 1px dashed #ccc !important;
     }
 
-    .stat-card {
-        border: 1px solid #eee !important;
+    .stats-strip {
+        border: 1px solid #ddd !important;
         box-shadow: none !important;
     }
 
     .topbar-modern {
-        border-bottom: 3px double #1a0a12 !important;
+        border-bottom: 3px double #1E1418 !important;
         padding-bottom: 15px !important;
     }
 }
@@ -524,25 +425,25 @@ tbody tr:hover{
     </div>
 
     <!-- STATISTIK -->
-    <div class="stats-grid">
-        <div class="stat-card">
+    <div class="stats-strip">
+        <div class="stat-item">
             <h3>Total Produk</h3>
             <h1><?= (int)$produk['total_produk']; ?></h1>
         </div>
 
-        <div class="stat-card">
+        <div class="stat-item">
             <h3>Total Pelanggan</h3>
             <h1><?= (int)$pelanggan['total_pelanggan']; ?></h1>
         </div>
 
-        <div class="stat-card">
+        <div class="stat-item">
             <h3>Total Transaksi</h3>
             <h1><?= (int)$transaksi['total_transaksi']; ?></h1>
         </div>
 
-        <div class="stat-card">
+        <div class="stat-item">
             <h3>Pendapatan</h3>
-            <h1 style="color: #2ecc71;">
+            <h1 style="color: #0D7A6B;">
                 Rp <?= number_format($grand_total, 0, ',', '.'); ?>
             </h1>
         </div>
@@ -557,6 +458,7 @@ tbody tr:hover{
                 <span>Cetak</span>
             </button>
         </div>
+        <div class="table-responsive">
         <table>
             <thead>
                 <tr>
@@ -577,10 +479,11 @@ tbody tr:hover{
             <tfoot>
                 <tr style="background:#fff8fb;">
                     <td colspan="2" style="text-align:right;"><strong>TOTAL PENDAPATAN:</strong></td>
-                    <td><strong style="color:#ff4f81; font-size:16px;">Rp <?= number_format($grand_total, 0, ',', '.'); ?></strong></td>
+                    <td><strong style="color:#D6336C; font-size:16px;">Rp <?= number_format($grand_total, 0, ',', '.'); ?></strong></td>
                 </tr>
             </tfoot>
         </table>
+        </div>
         <?php renderPaginationBar($page_keu, $total_pages_keu, $total_rows_keu, $per_page_keu, $offset_keu, 'page_keu', 'per_page_keu', 'data keuangan', 'print-keuangan', $per_page_options, $min_per_page, $max_per_page); ?>
     </div>
 
@@ -594,6 +497,7 @@ tbody tr:hover{
             </button>
         </div>
 
+        <div class="table-responsive">
         <table>
             <thead>
                 <tr>
@@ -625,6 +529,7 @@ tbody tr:hover{
             <?php endwhile; ?>
             </tbody>
         </table>
+        </div>
         <?php renderPaginationBar($page_trx, $total_pages_trx, $total_rows_trx, $per_page_trx, $offset_trx, 'page_trx', 'per_page_trx', 'transaksi', 'print-transaksi', $per_page_options, $min_per_page, $max_per_page); ?>
     </div>
 
@@ -639,6 +544,7 @@ tbody tr:hover{
         </div>
 
         <?php if (count($top_5_produk) > 0): ?>
+            <div class="table-responsive">
             <table>
                 <thead>
                     <tr>
@@ -652,7 +558,7 @@ tbody tr:hover{
                 <tbody>
                 <?php foreach ($top_5_produk as $idx => $top): ?>
                     <tr>
-                        <td><strong>#<?= $idx + 1; ?></strong></td>
+                        <td><strong><?= $idx + 1; ?></strong></td>
                         <td><?= htmlspecialchars($top['nama_produk'], ENT_QUOTES, 'UTF-8'); ?></td>
                         <td><span class="badge lunas"><?= $top['total_terjual']; ?> terjual</span></td>
                         <td><strong>Rp <?= number_format($top['total_pendapatan'], 0, ',', '.'); ?></strong></td>
@@ -661,6 +567,7 @@ tbody tr:hover{
                 <?php endforeach; ?>
                 </tbody>
             </table>
+            </div>
         <?php else: ?>
             <p style="color:#8a6070; font-size:14px; margin:0;">Belum ada produk terjual pada transaksi yang berstatus Lunas.</p>
         <?php endif; ?>
@@ -676,6 +583,7 @@ tbody tr:hover{
             </button>
         </div>
 
+        <div class="table-responsive">
         <table>
             <thead>
                 <tr>
@@ -696,6 +604,7 @@ tbody tr:hover{
             <?php endwhile; ?>
             </tbody>
         </table>
+        </div>
         <?php renderPaginationBar($page_prd, $total_pages_prd, $total_rows_prd, $per_page_prd, $offset_prd, 'page_prd', 'per_page_prd', 'produk', 'print-produk', $per_page_options, $min_per_page, $max_per_page); ?>
     </div>
 
@@ -708,7 +617,7 @@ function printSpesifik(idElemen) {
 
     document.body.innerHTML = `
         <div style="padding:30px; font-family:'DM Sans',sans-serif;">
-            <h2 style="text-align:center; color:#1a0a12; font-family:'Playfair Display',serif; border-bottom:2px solid #ff4f81; padding-bottom:10px;">
+            <h2 style="text-align:center; color:#1E1418; font-family:'Playfair Display',serif; border-bottom:2px solid #C83264; padding-bottom:10px;">
                 BEAUTYLAND - DOKUMEN LAPORAN RESMI
             </h2>
             ${elemenCetak}

@@ -112,35 +112,29 @@ if (isset($_POST['update'])) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Edit Produk - Beautyland</title>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/global.css">
-  <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/sidebar.css">
+  <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/global.css?v=<?= @filemtime(__DIR__ . '/../assets/css/global.css') ?: '1' ?>">
+  <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/sidebar.css?v=<?= @filemtime(__DIR__ . '/../assets/css/sidebar.css') ?: '1' ?>">
   <style>
-    /* Styling identik dengan tambah_produk.php */
-    body { font-family: 'DM Sans', sans-serif; background-color: #fbf6f8; display: flex; }
-    .main { flex: 1; padding: 40px; height: 100vh; overflow-y: auto; }
-    .topbar-modern { margin-bottom: 30px; }
-    .header-text h1 { font-family: 'Playfair Display', serif; font-size: 28px; color: #1a0a12; margin-bottom: 6px; }
-    .header-text p { color: #8a6070; font-size: 14px; }
-    .card-box { background: #ffffff; border-radius: 20px; padding: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.02); max-width: 800px; }
-    .error-msg { background: #fef2f2; color: #ef4444; padding: 12px 15px; border-radius: 10px; margin-bottom: 20px; font-size: 14px; border: 1px solid #fee2e2; }
+    .card-box { border-radius: 18px; padding: 30px; max-width: 780px; }
+    .error-msg { background: var(--danger-soft-bg); color: var(--danger-soft-text); padding: 12px 15px; border-radius: 12px; margin-bottom: 20px; font-size: 14px; border: 1px solid rgba(220, 38, 38, 0.18); }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
     .form-group { margin-bottom: 15px; }
     .form-group.full { grid-column: 1 / -1; }
-    .form-group label { display: block; margin-bottom: 8px; color: #1a0a12; font-size: 13px; font-weight: 600; }
-    .form-control { width: 100%; padding: 12px 15px; border: 1px solid #eee; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 14px; background: #fbf6f8; outline: none; transition: 0.2s; }
-    .form-control:focus { background: #ffffff; border-color: #ff4f81; }
-    textarea.form-control { height: 100px; resize: vertical; }
-    .product-photo-section { text-align: center; margin-bottom: 28px; }
+    .form-group label { display: block; margin-bottom: 6px; color: var(--text-main); font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+    .form-control { width: 100%; padding: 12px 15px; border-radius: 12px; font-family: var(--font-body); font-size: 14px; background: var(--surface-soft); outline: none; }
+    textarea.form-control { height: 110px; resize: vertical; }
+    .product-photo-section { text-align: center; margin-bottom: 28px; padding-bottom: 22px; border-bottom: 1px solid var(--divider-line); }
     .product-edit-wrap {
       position: relative;
       display: inline-block;
       width: 150px;
       height: 150px;
-      border-radius: 18px;
+      border-radius: 20px;
       overflow: hidden;
-      border: 4px solid #ffe4ee;
+      border: 4px solid rgba(255, 228, 238, 0.9);
+      box-shadow: 0 12px 28px rgba(214, 51, 108, 0.14);
       cursor: pointer;
-      background: #fbf6f8;
+      background: var(--surface-soft);
     }
     .product-edit-wrap img {
       width: 100%;
@@ -158,7 +152,7 @@ if (isset($_POST['update'])) {
       display: flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(135deg, #ff7aa2, #ff4f81);
+      background: linear-gradient(135deg, var(--brand-rose), var(--brand-primary));
       color: #ffffff;
       font-family: 'Playfair Display', serif;
       font-size: 48px;
@@ -187,14 +181,21 @@ if (isset($_POST['update'])) {
     }
     .product-photo-hint {
       margin-top: 10px;
-      color: #8a6070;
+      color: var(--text-muted);
       font-size: 12px;
     }
-    .btn-submit { background: #ff4f81; color: white; border: none; padding: 12px 25px; border-radius: 10px; font-size: 14px; font-weight: 500; cursor: pointer; margin-top: 10px; display: inline-block; }
-    .btn-submit:not(:disabled):hover { background: #e63e6d; }
-    .btn-submit:disabled { background: #f5b8c9; cursor: not-allowed; opacity: 0.7; }
-    .btn-kembali { background: #f0f0f0; color: #444; text-decoration: none; padding: 12px 25px; border-radius: 10px; font-size: 14px; font-weight: 500; margin-left: 10px; display: inline-block; }
-    .btn-kembali:hover { background: #e0e0e0; }
+    .btn-submit { padding: 12px 26px; border-radius: 999px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 10px; display: inline-block; }
+    .btn-kembali { background: var(--surface-soft); color: var(--text-secondary); border: 1px solid var(--border-subtle); text-decoration: none; padding: 12px 24px; border-radius: 999px; font-size: 14px; font-weight: 600; margin-left: 10px; display: inline-block; transition: 0.2s; }
+    .btn-kembali:hover { background: var(--surface-muted); color: var(--text-main); }
+
+    @media (max-width: 560px) {
+      .btn-submit,
+      .btn-kembali {
+        width: 100%;
+        margin-left: 0;
+        text-align: center;
+      }
+    }
   </style>
 </head>
 <body>
@@ -217,7 +218,7 @@ if (isset($_POST['update'])) {
       <?php
       $punya_gambar = !empty($data['gambar']);
       $gambar_url = $punya_gambar
-          ? BASE_URL . '/assets/gambar/' . htmlspecialchars($data['gambar'], ENT_QUOTES, 'UTF-8')
+          ? BASE_URL . '/assets/gambar/' . rawurlencode((string)$data['gambar'])
           : '';
 
       $nama_prod_teks = trim((string)($data['nama_produk'] ?? ''));

@@ -48,344 +48,355 @@ if (isset($_POST['daftar'])) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Daftar — Beautyland</title>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/global.css?v=<?= @filemtime(__DIR__ . '/assets/css/global.css') ?: '1' ?>">
   <style>
     :root {
-      --pink-50: #fff0f5;
-      --pink-300: #ffaace;
-      --pink-500: #ff4f81;
-      --rose: #ff7aa2;
-      --dark: #1a0a12;
-      --muted: #8a6070;
-      --white: #ffffff;
-    }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
+      --bg-canvas: #FCF9FA;
+      --surface-pure: #FFFFFF;
+      --surface-soft: #FAF7F8;
+      --surface-muted: #EFE6E9;
+      --text-main: #1E1418;
+      --text-secondary: #5C4D53;
+      --text-muted: #7F6E75;
+      --brand-primary: #C83264;
+      --brand-rose: #DE4477;
+      --primary-soft-bg: #FAF0F4;
+      --danger-soft-bg: #FEF2F2;
+      --danger-soft-text: #DC2626;
+      --border-subtle: #EAE2E5;
+      --input-border: #E2D8DC;
+      --divider-line: rgba(30, 20, 24, 0.08);
+      --border-rose: rgba(200, 50, 100, 0.28);
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     body {
-      font-family: 'DM Sans', sans-serif;
-      min-height: 100vh;
+      font-family: var(--font-body);
+      color: var(--text-main);
+      background-color: var(--bg-canvas);
+      background-image: linear-gradient(180deg, #FCF9FA 0%, #F8F3F5 100%);
+      background-attachment: scroll;
+      min-height: 100dvh;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(145deg, #2d0a1a 0%, #1a0a12 60%, #0d0509 100%);
-      padding: 24px 20px;
-      position: relative;
+      flex-direction: column;
       overflow-x: hidden;
     }
 
-    body::before {
-      content: '';
-      position: fixed;
-      width: 600px;
-      height: 600px;
-      background: radial-gradient(circle, rgba(255, 79, 129, 0.15) 0%, transparent 70%);
-      top: -150px;
-      left: -150px;
-      border-radius: 50%;
-      animation: pulse 7s ease-in-out infinite;
-      pointer-events: none;
+    .floating-header {
+      position: sticky;
+      top: 12px;
+      z-index: 100;
+      padding: 0 24px;
+      margin-top: 12px;
     }
 
-    body::after {
-      content: '';
-      position: fixed;
-      width: 500px;
-      height: 500px;
-      background: radial-gradient(circle, rgba(255, 122, 162, 0.1) 0%, transparent 70%);
-      bottom: -100px;
-      right: -100px;
-      border-radius: 50%;
-      animation: pulse 7s ease-in-out infinite 3.5s;
-      pointer-events: none;
+    .floating-nav-pill {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 10px 14px 10px 24px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 8px 28px rgba(26, 10, 18, 0.05);
     }
 
-    @keyframes pulse {
-
-      0%,
-      100% {
-        transform: scale(1);
-        opacity: 1;
-      }
-
-      50% {
-        transform: scale(1.15);
-        opacity: 0.6;
-      }
+    .wordmark {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-main);
+      text-decoration: none;
+      white-space: nowrap;
     }
 
-    .card {
-      background: var(--white);
-      border-radius: 28px;
-      padding: 44px 44px;
-      width: 100%;
-      max-width: 480px;
-      position: relative;
-      z-index: 1;
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
-      animation: fadeUp 0.5s ease both;
+    .btn-capsule-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: #F5EFF2;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
     }
 
-    @keyframes fadeUp {
-      from {
-        opacity: 0;
-        transform: translateY(24px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+    .btn-capsule-ghost:hover {
+      background: var(--primary-soft-bg);
+      border-color: var(--border-rose);
+      color: var(--brand-primary);
     }
 
-    .brand {
+    .auth-main {
+      flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      margin-bottom: 28px;
+      padding: 12px 24px 16px;
     }
 
-    .brand-dot {
-      width: 9px;
-      height: 9px;
-      background: var(--rose);
-      border-radius: 50%;
+    .auth-shell {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface-pure);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 22px 26px 24px;
+      box-shadow: 0 12px 36px rgba(30, 20, 24, 0.055);
+      animation: fadeUp 0.4s var(--ease-editorial) both;
     }
 
-    .brand-name {
-      font-family: 'Playfair Display', serif;
-      font-size: 18px;
-      color: var(--dark);
-      letter-spacing: 2px;
-      text-transform: uppercase;
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: #F3ECEE;
+      padding: 4px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .auth-tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .auth-tab:hover {
+      color: var(--text-main);
+    }
+
+    .auth-tab.is-active {
+      background: var(--surface-pure);
+      color: var(--text-main);
+      box-shadow: 0 2px 8px rgba(30, 20, 24, 0.07);
     }
 
     .form-header {
-      text-align: center;
-      margin-bottom: 24px;
+      text-align: left;
+      margin-bottom: 12px;
     }
 
-    .form-header h2 {
-      font-family: 'Playfair Display', serif;
-      font-size: 26px;
-      color: var(--dark);
-      margin-bottom: 6px;
+    .form-header h1 {
+      font-family: var(--font-display);
+      font-size: clamp(22px, 2.2vw, 25px);
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 3px;
+      line-height: 1.2;
     }
 
     .form-header p {
       font-size: 13px;
-      color: var(--muted);
+      color: var(--text-secondary);
+      line-height: 1.45;
     }
-
-    .form-header p a {
-      color: var(--pink-500);
-      font-weight: 500;
-      text-decoration: none;
-    }
-
-    .form-header p a:hover {
-      text-decoration: underline;
-    }
-
-    /* .error-msg {
-      background: #fff0f3;
-      border: 1px solid #ffb3c6;
-      color: #c0143c;
-      padding: 11px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    } */
 
     .error-msg {
-      background: #ffe4e6;
-      border: none;
-      justify-content: center;
-      color: #be123c;
-      padding: 10px 14px;
-      border-radius: 8px;
+      background: var(--danger-soft-bg);
+      border: 1px solid rgba(220, 38, 38, 0.20);
+      color: var(--danger-soft-text);
+      padding: 9px 13px;
+      border-radius: 10px;
       font-size: 13px;
-      margin-bottom: 16px;
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }
+
+    .field-stack {
       display: flex;
-      align-items: center;
+      flex-direction: column;
       gap: 8px;
     }
 
-    /* 2 COLUMN GRID */
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0 14px;
-    }
-
-    .input-group {
-      margin-bottom: 14px;
-    }
-
-    .input-group.full {
-      grid-column: 1 / -1;
-    }
-
-    .input-group label {
-      display: block;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--dark);
-      margin-bottom: 6px;
-      letter-spacing: 0.3px;
-    }
-
-    .input-wrap {
+    .field-box {
       position: relative;
+      background: var(--surface-soft);
+      border: 1px solid var(--input-border);
+      border-radius: 12px;
+      padding: 6px 14px 7px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
     }
 
-    .input-wrap input,
-    .input-wrap textarea {
-      width: 100%;
-      padding: 12px 16px;
-      border: 1.5px solid #dfb4c7;
-      border-radius: 10px;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 13px;
-      color: var(--dark);
-      background: var(--pink-50);
-      outline: none;
-      transition: 0.25s;
-      resize: none;
-    }
-
-    .input-wrap textarea {
-      height: 72px;
-      padding-top: 10px;
-    }
-
-    .input-wrap input:focus,
-    .input-wrap textarea:focus {
-      border-color: var(--rose);
-      background: var(--white);
-      box-shadow: 0 0 0 4px rgba(255, 122, 162, 0.12);
-    }
-
-    .input-icon {
-      position: absolute;
-      left: 13px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 15px;
-      color: var(--pink-300);
-      pointer-events: none;
-    }
-
-    .input-wrap textarea~.input-icon {
-      top: 13px;
-      transform: none;
-    }
-
-    /* STRENGTH BAR */
-    .strength-bar {
-      height: 3px;
-      background: #f0dde5;
-      border-radius: 2px;
-      margin-top: 6px;
+    .field-box.has-meter {
       overflow: hidden;
+      padding-bottom: 10px;
+    }
+
+    .field-box:focus-within {
+      background: var(--surface-pure);
+      border-color: var(--brand-primary);
+      box-shadow: 0 0 0 3px rgba(200, 50, 100, 0.10);
+    }
+
+    .field-box label {
+      display: block;
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 1px;
+      transition: color 0.2s ease;
+    }
+
+    .field-box:focus-within label {
+      color: var(--brand-primary);
+    }
+
+    .field-box input,
+    .field-box textarea {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 0;
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.38;
+      color: var(--text-main);
+      outline: none;
+      resize: none;
+      -webkit-box-shadow: 0 0 0 100px var(--surface-soft) inset;
+      transition: -webkit-box-shadow 0.2s ease;
+    }
+
+    .field-box:focus-within input,
+    .field-box:focus-within textarea {
+      -webkit-box-shadow: 0 0 0 100px var(--surface-pure) inset;
+    }
+
+    .field-box textarea {
+      height: 36px;
+      min-height: 36px;
+      max-height: 90px;
+      resize: vertical;
+    }
+
+    .field-box input::placeholder,
+    .field-box textarea::placeholder {
+      color: #A6979D;
+    }
+
+    .strength-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: rgba(30, 20, 24, 0.06);
     }
 
     .strength-fill {
       height: 100%;
       width: 0%;
-      border-radius: 2px;
-      transition: 0.3s;
+      transition: width 0.25s ease, background-color 0.25s ease;
     }
 
     .btn-submit {
       width: 100%;
-      padding: 14px;
-      background: linear-gradient(135deg, var(--rose), var(--pink-500));
-      color: white;
+      padding: 12px 20px;
+      border-radius: 999px;
       border: none;
-      border-radius: 12px;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 15px;
-      font-weight: 500;
+      background: linear-gradient(135deg, var(--brand-rose), var(--brand-primary));
+      color: #ffffff;
+      font-family: var(--font-body);
+      font-size: 14.5px;
+      font-weight: 600;
       cursor: pointer;
-      margin-top: 6px;
-      transition: 0.3s;
-      box-shadow: 0 8px 24px rgba(255, 79, 129, 0.3);
+      margin-top: 14px;
+      box-shadow: 0 6px 18px rgba(200, 50, 100, 0.20);
+      transition: transform 0.2s var(--ease-editorial), box-shadow 0.2s ease;
     }
 
     .btn-submit:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 14px 32px rgba(255, 79, 129, 0.4);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(200, 50, 100, 0.28);
     }
 
-    .btn-submit:active {
-      transform: translateY(0);
-    }
-
-    .btn-back-floating {
-      position: fixed;
-      top: 24px;
-      left: 24px;
-      z-index: 100;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 18px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 30px;
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 500;
-      text-decoration: none;
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      transition: all 0.25s ease;
-    }
-
-    .btn-back-floating:hover {
-      background: rgba(255, 255, 255, 0.18);
-      border-color: var(--rose);
-      color: var(--pink-300);
-      transform: translateX(-3px);
-    }
-
-    .footer-link {
-      text-align: center;
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 14px;
-    }
-
-    .footer-link a {
-      color: var(--pink-500);
-      font-weight: 500;
-      text-decoration: none;
-    }
-
-    .footer-link a:hover {
-      text-decoration: underline;
-    }
-
-    @media (max-width: 500px) {
-      .card {
-        padding: 36px 24px;
+    @media (max-width: 767px) {
+      .floating-header {
+        top: 8px;
+        margin-top: 8px;
+        padding: 0 16px;
       }
 
-      .form-grid {
-        grid-template-columns: 1fr;
+      .floating-nav-pill {
+        padding: 8px 10px 8px 16px;
+        gap: 10px;
       }
 
-      .input-group.full {
-        grid-column: 1;
+      .wordmark {
+        font-size: 15px;
+        letter-spacing: 0.12em;
+      }
+
+      .btn-capsule-ghost {
+        padding: 7px 14px;
+        font-size: 12.5px;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .auth-main {
+        padding: 16px 16px 24px;
+        align-items: flex-start;
+      }
+
+      .auth-shell {
+        border-radius: 18px;
+        padding: 20px 18px 22px;
+      }
+
+      .field-box input,
+      .field-box textarea {
+        font-size: 16px;
+      }
+
+      .field-box textarea {
+        height: 52px;
+        min-height: 52px;
+      }
+    }
+
+    @media (max-width: 390px) {
+      .floating-nav-pill {
+        padding: 7px 8px 7px 14px;
+        gap: 8px;
+      }
+
+      .wordmark {
+        font-size: 13.5px;
+        letter-spacing: 0.1em;
+      }
+
+      .btn-capsule-ghost {
+        padding: 6px 11px;
+        font-size: 12px;
       }
     }
   </style>
@@ -393,21 +404,23 @@ if (isset($_POST['daftar'])) {
 
 <body>
 
-  <a href="<?= BASE_URL ?>/index.php" class="btn-back-floating">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M19 12H5M12 19l-7-7 7-7" />
-    </svg>
-    <span>Kembali ke Beranda</span>
-  </a>
+<header class="floating-header">
+  <nav class="floating-nav-pill" aria-label="Navigasi">
+    <a href="<?= BASE_URL ?>/index.php" class="wordmark">Beautyland</a>
+    <a href="<?= BASE_URL ?>/index.php" class="btn-capsule-ghost">Beranda</a>
+  </nav>
+</header>
 
-  <div class="card">
-
-    <div class="brand">
-      <span class="brand-name">Beautyland</span>
+<main class="auth-main">
+  <div class="auth-shell">
+    <div class="auth-tabs" role="tablist" aria-label="Pilih mode akun">
+      <a href="<?= BASE_URL ?>/login.php" class="auth-tab">Masuk</a>
+      <a href="<?= BASE_URL ?>/register.php" class="auth-tab is-active" aria-current="page">Daftar</a>
     </div>
 
     <div class="form-header">
-      <h2>Buat Akun Baru</h2>
+      <h1>Buat Akun Baru</h1>
+      <p>Isi data di bawah ini untuk mulai berbelanja skincare</p>
     </div>
 
     <?php if (isset($error)): ?>
@@ -415,67 +428,45 @@ if (isset($_POST['daftar'])) {
     <?php endif; ?>
 
     <form method="POST" action="register.php">
-
-      <div class="form-grid">
-
-        <div class="input-group full">
-          <label>Nama Lengkap</label>
-          <div class="input-wrap">
-            <!-- <input type="text" name="nama" placeholder="Nama lengkap kamu" required> -->
-            <input type="text" name="nama" placeholder="Nama lengkap" value="<?= isset($_POST['nama']) ? htmlspecialchars($_POST['nama']) : '' ?>" required>
-          </div>
+      <div class="field-stack">
+        <div class="field-box">
+          <label for="nama">Nama Lengkap</label>
+          <input type="text" id="nama" name="nama" autocomplete="name" placeholder="Nama lengkap" value="<?= isset($_POST['nama']) ? htmlspecialchars($_POST['nama']) : '' ?>" required>
         </div>
 
-        <div class="input-group">
-          <label>Email</label>
-          <div class="input-wrap">
-            <!-- <input type="email" name="email" placeholder="nama@email.com" required> -->
-            <input type="email" name="email" placeholder="example@gmail.com" value="<?= isset($_POST['email']) ? htmlspecialchars($_POST['email']) : '' ?>" required>
-          </div>
+        <div class="field-box">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" autocomplete="email" placeholder="nama@email.com" value="<?= isset($_POST['email']) ? htmlspecialchars($_POST['email']) : '' ?>" required>
         </div>
 
-        <div class="input-group">
-          <label>No. WhatsApp</label>
-          <div class="input-wrap">
-            <!-- <input type="text" name="no_hp" placeholder="0812xxxxxxxx" required> -->
-            <input type="text" name="no_hp" placeholder="0812xxxxxxxx" value="<?= isset($_POST['no_hp']) ? htmlspecialchars($_POST['no_hp']) : '' ?>" required>
-          </div>
+        <div class="field-box">
+          <label for="no_hp">No. WhatsApp</label>
+          <input type="text" id="no_hp" name="no_hp" inputmode="tel" autocomplete="tel" placeholder="0812xxxxxxxx" value="<?= isset($_POST['no_hp']) ? htmlspecialchars($_POST['no_hp']) : '' ?>" required>
         </div>
 
-        <div class="input-group full">
-          <label>Alamat</label>
-          <div class="input-wrap">
-            <!-- <textarea name="alamat" placeholder="Alamat lengkap kamu..." required></textarea> -->
-            <textarea name="alamat" placeholder="Alamat lengkap..." required><?= isset($_POST['alamat']) ? htmlspecialchars($_POST['alamat']) : '' ?></textarea>
-          </div>
+        <div class="field-box">
+          <label for="alamat">Alamat</label>
+          <textarea id="alamat" name="alamat" autocomplete="street-address" placeholder="Alamat lengkap pengiriman" required><?= isset($_POST['alamat']) ? htmlspecialchars($_POST['alamat']) : '' ?></textarea>
         </div>
 
-        <div class="input-group full">
-          <label>Password</label>
-          <div class="input-wrap">
-            <input type="password" name="password" id="password" placeholder="Minimal. 8 karakter" required>
-          </div>
+        <div class="field-box has-meter">
+          <label for="password">Password</label>
+          <input type="password" name="password" id="password" autocomplete="new-password" placeholder="Minimal 8 karakter" required>
           <div class="strength-bar">
             <div class="strength-fill" id="strengthFill"></div>
           </div>
         </div>
-
       </div>
 
       <button type="submit" name="daftar" class="btn-submit">Daftar Sekarang</button>
-
     </form>
-
-    <div class="footer-link">
-      Sudah punya akun? <a href="<?= BASE_URL ?>/login.php">Masuk</a>
-    </div>
-
   </div>
+</main>
 
   <script>
     const pwd = document.getElementById('password');
     const fill = document.getElementById('strengthFill');
-    const colors = ['#ff4f81', '#ff7aa2', '#f9a825', '#2ecc71'];
+    const colors = ['#DE4477', '#E67E22', '#C5922C', '#0D7A6B'];
     const widths = ['25%', '50%', '75%', '100%'];
 
     pwd.addEventListener('input', () => {

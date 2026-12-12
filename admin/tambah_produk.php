@@ -58,56 +58,25 @@ if (isset($_POST['simpan'])) {
   <title>Tambah Produk - Beautyland</title>
   
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/global.css">
-  <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/sidebar.css">
+  <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/global.css?v=<?= @filemtime(__DIR__ . '/../assets/css/global.css') ?: '1' ?>">
+  <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/sidebar.css?v=<?= @filemtime(__DIR__ . '/../assets/css/sidebar.css') ?: '1' ?>">
 
   <style>
-    body {
-      font-family: 'DM Sans', sans-serif;
-      background-color: #fbf6f8;
-      display: flex;
-    }
-
-    .main {
-      flex: 1;
-      padding: 40px;
-      height: 100vh;
-      overflow-y: auto;
-    }
-
-    .topbar-modern {
-      margin-bottom: 30px;
-    }
-
-    .header-text h1 {
-      font-family: 'Playfair Display', serif;
-      font-size: 28px;
-      color: #1a0a12;
-      margin-bottom: 6px;
-    }
-
-    .header-text p {
-      color: #8a6070;
-      font-size: 14px;
-    }
-
     /* CARD FORM */
     .card-box {
-      background: #ffffff;
-      border-radius: 20px;
+      border-radius: 18px;
       padding: 30px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.02);
-      max-width: 800px;
+      max-width: 780px;
     }
 
     .error-msg {
-      background: #fef2f2;
-      color: #ef4444;
+      background: var(--danger-soft-bg);
+      color: var(--danger-soft-text);
       padding: 12px 15px;
-      border-radius: 10px;
+      border-radius: 12px;
       margin-bottom: 20px;
       font-size: 14px;
-      border: 1px solid #fee2e2;
+      border: 1px solid rgba(220, 38, 38, 0.18);
     }
 
     /* FORM STYLING */
@@ -127,8 +96,9 @@ if (isset($_POST['simpan'])) {
 
     .form-group label {
       display: block;
-      margin-bottom: 8px;
-      color: #1a0a12;
+      margin-bottom: 6px;
+      color: var(--text-main);
+      font-family: var(--font-body);
       font-size: 13px;
       font-weight: 600;
     }
@@ -136,63 +106,61 @@ if (isset($_POST['simpan'])) {
     .form-control {
       width: 100%;
       padding: 12px 15px;
-      border: 1px solid #eee;
-      border-radius: 10px;
-      font-family: 'DM Sans', sans-serif;
+      border-radius: 12px;
+      font-family: var(--font-body);
       font-size: 14px;
-      background: #fbf6f8;
+      background: var(--surface-soft);
       outline: none;
-      transition: 0.2s;
-    }
-
-    .form-control:focus {
-      background: #ffffff;
-      border-color: #ff4f81;
     }
 
     textarea.form-control {
-      height: 100px;
+      height: 110px;
       resize: vertical;
     }
 
     /* FILE INPUT STYLING */
     input[type="file"] {
-      background: #ffffff;
-      padding: 10px;
-      border: 1px dashed #ccc;
+      background: var(--surface-pure) !important;
+      padding: 12px;
+      border: 1px dashed rgba(26, 10, 18, 0.2) !important;
     }
 
     .btn-submit {
-      background: #ff4f81;
-      color: white;
-      border: none;
-      padding: 12px 25px;
-      border-radius: 10px;
+      padding: 12px 26px;
+      border-radius: 999px;
       font-size: 14px;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
       margin-top: 10px;
       display: inline-block;
     }
 
-    .btn-submit:hover {
-      background: #e63e6d;
-    }
-
     .btn-kembali {
-      background: #f0f0f0;
-      color: #444;
+      background: var(--surface-soft);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
       text-decoration: none;
-      padding: 12px 25px;
-      border-radius: 10px;
+      padding: 12px 24px;
+      border-radius: 999px;
       font-size: 14px;
-      font-weight: 500;
+      font-weight: 600;
       margin-left: 10px;
       display: inline-block;
+      transition: 0.2s;
     }
 
     .btn-kembali:hover {
-      background: #e0e0e0;
+      background: var(--surface-muted);
+      color: var(--text-main);
+    }
+
+    @media (max-width: 560px) {
+      .btn-submit,
+      .btn-kembali {
+        width: 100%;
+        margin-left: 0;
+        text-align: center;
+      }
     }
   </style>
 </head>

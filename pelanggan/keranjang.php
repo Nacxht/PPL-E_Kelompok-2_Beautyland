@@ -162,190 +162,199 @@ $data = mysqli_query($conn, "
 
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/global.css">
-<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/sidebar.css">
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/global.css?v=<?= @filemtime(__DIR__ . '/../assets/css/global.css') ?: '1' ?>">
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/sidebar.css?v=<?= @filemtime(__DIR__ . '/../assets/css/sidebar.css') ?: '1' ?>">
 
 <style>
-
-body{
-    font-family:'DM Sans',sans-serif;
-    background-color:#fbf6f8;
-    display:flex;
-}
-
-.main{
-    flex:1;
-    padding:40px;
-    height:100vh;
-    overflow-y:auto;
-}
-
-.topbar-modern{
-    margin-bottom:35px;
-}
-
-.header-text h1{
-    font-family:'Playfair Display',serif;
-    font-size:28px;
-    color:#1a0a12;
-    margin-bottom:6px;
-}
-
-.header-text p{
-    color:#8a6070;
-    font-size:14px;
-}
-
 .cart-container{
     display:grid;
     grid-template-columns:2fr 1fr;
-    gap:30px;
+    gap:26px;
     align-items:start;
 }
 
 .cart-items{
-    display:flex;
-    flex-direction:column;
-    gap:15px;
+    background:var(--surface-pure);
+    border:1px solid var(--border-subtle);
+    border-radius:18px;
+    padding:4px 24px;
+    box-shadow:var(--shadow-soft);
 }
 
 .cart-item{
-    background:white;
-    padding:20px;
-    border-radius:20px;
+    padding:18px 0;
+    border-bottom:1px solid var(--divider-line);
     display:flex;
     align-items:center;
-    gap:20px;
-    box-shadow:0 4px 15px rgba(0,0,0,0.02);
-    border:1px solid rgba(240,221,229,0.4);
+    gap:18px;
+}
+
+.cart-item:last-child{
+    border-bottom:none;
 }
 
 .checkbox-item{
-    width:20px;
-    height:20px;
-    accent-color:#ff4f81;
+    width:19px;
+    height:19px;
+    accent-color:var(--brand-primary);
     cursor:pointer;
+    flex-shrink:0;
 }
 
 .cart-item img{
-    width:80px;
-    height:80px;
+    width:74px;
+    height:74px;
     object-fit:cover;
     border-radius:12px;
-    border:1px solid #f0dde5;
+    background:var(--surface-soft);
+    border:1px solid var(--divider-line);
+    flex-shrink:0;
 }
 
 .cart-info{
     flex:1;
+    min-width:0;
 }
 
 .cart-info h4{
-    font-size:16px;
-    color:#1a0a12;
-    margin-bottom:5px;
+    font-size:15.5px;
+    color:var(--text-main);
+    margin-bottom:3px;
     font-weight:600;
 }
 
 .cart-info p{
-    color:#8a6070;
-    font-size:14px;
+    color:var(--text-muted);
+    font-size:13.5px;
 }
 
-.cart-qty{
+.qty-stepper{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    background:var(--surface-soft);
+    border:1px solid var(--input-border);
+    border-radius:999px;
+    padding:3px 4px;
+}
+
+.qty-btn{
+    width:28px;
+    height:28px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:50%;
+    text-decoration:none;
+    color:var(--text-main);
     font-weight:600;
-    color:#1a0a12;
-    background:#fbf6f8;
-    padding:8px 16px;
-    border-radius:10px;
+    font-size:16px;
+    line-height:1;
+    transition:background 0.18s ease, color 0.18s ease;
+}
+
+.qty-btn:hover{
+    background:var(--primary-soft-bg);
+    color:var(--brand-primary);
+}
+
+.qty-val{
+    min-width:24px;
+    text-align:center;
+    font-weight:600;
     font-size:14px;
+    color:var(--text-main);
+    font-variant-numeric:tabular-nums;
 }
 
 .cart-subtotal{
     font-weight:700;
-    color:#ff4f81;
-    font-size:16px;
-    min-width:120px;
+    color:var(--text-main);
+    font-size:15.5px;
+    min-width:112px;
     text-align:right;
+    font-variant-numeric:tabular-nums;
 }
 
 .btn-hapus{
-    background:#ffe8ee;
-    color:#ff4f81;
-    padding:10px 14px;
-    border-radius:10px;
+    background:transparent;
+    color:var(--text-muted);
+    border:none;
+    padding:6px 10px;
+    border-radius:8px;
     text-decoration:none;
     font-size:13px;
     font-weight:600;
+    transition:background 0.2s ease, color 0.2s ease;
+}
+
+.btn-hapus:hover{
+    background:var(--danger-soft-bg);
+    color:var(--danger-soft-text);
 }
 
 .summary-box{
-    background:white;
-    padding:30px;
-    border-radius:20px;
-    box-shadow:0 4px 15px rgba(0,0,0,0.02);
-    border:1px solid rgba(240,221,229,0.4);
+    padding:26px;
+    border-radius:18px;
     position:sticky;
-    top:40px;
+    top:90px;
 }
 
 .summary-box h3{
-    font-family:'Playfair Display',serif;
+    font-family:var(--font-display);
     font-size:20px;
-    margin-bottom:25px;
-    color:#1a0a12;
+    margin-bottom:20px;
+    padding-bottom:12px;
+    border-bottom:1px solid var(--divider-line);
+    color:var(--text-main);
 }
 
 .summary-row{
     display:flex;
     justify-content:space-between;
-    margin-bottom:15px;
-    color:#444;
+    margin-bottom:14px;
+    color:var(--text-secondary);
     font-size:14px;
 }
 
 .summary-total{
     display:flex;
     justify-content:space-between;
-    margin-top:20px;
-    padding-top:20px;
-    border-top:2px dashed #f0dde5;
+    margin-top:18px;
+    padding-top:18px;
+    border-top:1px dashed rgba(30,20,24,0.16);
     font-weight:700;
     font-size:18px;
-    color:#ff4f81;
+    color:var(--brand-primary);
+    font-variant-numeric:tabular-nums;
 }
 
 .btn-checkout{
     width:100%;
-    background:#ff4f81;
-    color:white;
-    padding:15px;
-    border-radius:12px;
-    border:none;
+    padding:14px;
+    border-radius:999px;
     font-size:15px;
     font-weight:600;
     cursor:pointer;
-    margin-top:25px;
-}
-
-.btn-checkout:hover{
-    background:#e63e6d;
+    margin-top:22px;
 }
 
 .empty-cart{
     text-align:center;
-    padding:50px;
-    background:white;
-    border-radius:20px;
-    color:#8a6070;
-    border:1px dashed #f0dde5;
+    padding:54px 24px;
+    background:var(--surface-pure);
+    border-radius:18px;
+    color:var(--text-muted);
+    border:1px solid var(--border-subtle);
 }
 
 /* Custom Modal */
 .custom-modal-overlay{
     position:fixed;
     inset:0;
-    background:rgba(26,10,18,0.45);
-    backdrop-filter:blur(3px);
+    background:rgba(30,20,24,0.42);
+    backdrop-filter:blur(4px);
+    -webkit-backdrop-filter:blur(4px);
     display:flex;
     align-items:center;
     justify-content:center;
@@ -362,89 +371,137 @@ body{
 }
 
 .custom-modal-card{
-    background:#ffffff;
-    border:1px solid rgba(240,221,229,0.9);
-    border-radius:22px;
-    padding:28px;
+    background:var(--surface-pure);
+    border:1px solid var(--border-subtle);
+    border-radius:20px;
+    padding:24px 24px 22px;
     width:100%;
-    max-width:400px;
-    box-shadow:0 20px 50px rgba(26,10,18,0.18);
-    transform:scale(0.95);
-    transition:transform 0.2s ease;
-    text-align:center;
+    max-width:410px;
+    box-shadow:0 22px 52px rgba(30,20,24,0.16);
+    transform:translateY(8px) scale(0.97);
+    transition:transform 0.22s var(--ease-editorial);
+    text-align:left;
     box-sizing:border-box;
 }
 
 .custom-modal-overlay.is-open .custom-modal-card{
-    transform:scale(1);
+    transform:translateY(0) scale(1);
+}
+
+.custom-modal-head{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding-bottom:14px;
+    margin-bottom:14px;
+    border-bottom:1px solid var(--divider-line);
 }
 
 .custom-modal-icon{
-    width:48px;
-    height:48px;
-    margin:0 auto 14px;
-    border-radius:14px;
-    background:#fff0f5;
-    color:#ff4f81;
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    background:var(--primary-soft-bg);
+    border:1px solid var(--border-rose);
+    color:var(--brand-primary);
     display:flex;
     align-items:center;
     justify-content:center;
-    font-size:22px;
+    font-size:16px;
     font-weight:700;
+    flex-shrink:0;
 }
 
 .custom-modal-title{
-    font-family:'Playfair Display',serif;
-    font-size:20px;
+    font-family:var(--font-display);
+    font-size:19px;
     font-weight:700;
-    color:#1a0a12;
-    margin:0 0 8px 0;
+    color:var(--text-main);
+    margin:0;
+    line-height:1.25;
 }
 
 .custom-modal-message{
     font-size:14px;
-    color:#8a6070;
-    line-height:1.5;
-    margin:0 0 22px 0;
+    color:var(--text-secondary);
+    line-height:1.55;
+    margin:0 0 18px 0;
     word-break:break-word;
 }
 
 .custom-modal-actions{
     display:flex;
     gap:10px;
-    justify-content:center;
+    justify-content:flex-end;
 }
 
 .custom-modal-btn{
     flex:1;
     padding:11px 18px;
-    border-radius:12px;
+    border-radius:999px;
     border:none;
-    font-family:'DM Sans',sans-serif;
-    font-size:14px;
+    font-family:var(--font-body);
+    font-size:13.5px;
     font-weight:600;
     cursor:pointer;
-    transition:background 0.2s ease;
+    transition:transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
 }
 
 .custom-modal-btn-primary{
-    background:#ff4f81;
+    background:linear-gradient(135deg, var(--brand-rose), var(--brand-primary));
     color:#ffffff;
+    box-shadow:0 6px 16px rgba(200,50,100,0.2);
 }
 
 .custom-modal-btn-primary:hover{
-    background:#e63e6d;
+    filter:brightness(1.03);
+    box-shadow:0 8px 20px rgba(200,50,100,0.26);
 }
 
 .custom-modal-btn-secondary{
-    background:#fbf6f8;
-    color:#8a6070;
-    border:1px solid #f0dde5;
+    background:var(--surface-soft);
+    color:var(--text-secondary);
+    border:1px solid var(--border-subtle);
 }
 
 .custom-modal-btn-secondary:hover{
-    background:#f5eaf0;
-    color:#1a0a12;
+    background:var(--surface-muted);
+    color:var(--text-main);
+}
+
+@media (max-width: 767px){
+    .cart-items{
+        padding:2px 16px;
+        border-radius:16px;
+    }
+
+    .cart-item{
+        flex-wrap:wrap;
+        gap:12px;
+        padding:16px 0;
+    }
+
+    .cart-item img{
+        width:64px;
+        height:64px;
+    }
+
+    .cart-info{
+        flex:1 1 calc(100% - 108px);
+    }
+
+    .cart-subtotal{
+        text-align:left;
+        min-width:0;
+    }
+
+    .btn-hapus{
+        margin-left:auto;
+    }
+
+    .summary-box{
+        position:static;
+    }
 }
 
 </style>
@@ -460,7 +517,6 @@ body{
     <div class="topbar-modern">
 
         <div class="header-text">
-
             <h1>Keranjang Belanja</h1>
 
             <p>
@@ -499,7 +555,7 @@ body{
             >
 
             <!-- GAMBAR -->
-            <img src="<?= BASE_URL ?>/assets/gambar/<?= $row['gambar']; ?>">
+            <img src="<?= BASE_URL ?>/assets/gambar/<?= rawurlencode((string)$row['gambar']); ?>" alt="<?= htmlspecialchars((string)$row['nama_produk'], ENT_QUOTES, 'UTF-8'); ?>">
 
             <!-- INFO -->
             <div class="cart-info">
@@ -514,56 +570,18 @@ body{
             </div>
 
             <!-- JUMLAH -->
-            <div class="cart-qty" style="
-                display:flex;
-                align-items:center;
-                gap:10px;
-            ">
-
+            <div class="qty-stepper">
                 <!-- MINUS -->
                 <a href="<?= BASE_URL ?>/pelanggan/keranjang.php?kurang=<?= $row['id_keranjang']; ?>"
                 onclick="if (<?= (int)$row['jumlah']; ?> <= 1) { showAlertModal('Jumlah Minimal', 'Minimal 1'); return false; }"
-                style="
-                background:#ffe8ee;
-                color:#ff4f81;
-                width:30px;
-                height:30px;
-                display:flex;
-                align-items:center;
-                justify-content:center;
-                border-radius:8px;
-                text-decoration:none;
-                font-weight:bold;
-                ">
-                    -
-                </a>
+                class="qty-btn" aria-label="Kurangi jumlah">-</a>
 
                 <!-- JUMLAH -->
-                <span style="
-                    min-width:20px;
-                    text-align:center;
-                    font-weight:600;
-                ">
-                    <?= $row['jumlah']; ?>
-                </span>
+                <span class="qty-val"><?= $row['jumlah']; ?></span>
 
                 <!-- PLUS -->
                 <a href="<?= BASE_URL ?>/pelanggan/keranjang.php?tambah=<?= $row['id_keranjang']; ?>"
-                style="
-                background:#ff4f81;
-                color:white;
-                width:30px;
-                height:30px;
-                display:flex;
-                align-items:center;
-                justify-content:center;
-                border-radius:8px;
-                text-decoration:none;
-                font-weight:bold;
-                ">
-                    +
-                </a>
-
+                class="qty-btn" aria-label="Tambah jumlah">+</a>
             </div>
 
             <!-- SUBTOTAL -->
@@ -609,7 +627,7 @@ body{
 
             <span>Biaya Pengiriman</span>
 
-            <span style="color:#2ecc71; font-weight:600;">
+            <span style="color:var(--teal-soft-text); font-weight:600;">
                 Gratis
             </span>
 
@@ -673,12 +691,14 @@ body{
 
 <div id="customModal" class="custom-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="customModalTitle" aria-describedby="customModalMessage" hidden>
     <div class="custom-modal-card">
-        <div class="custom-modal-icon" id="customModalIcon" aria-hidden="true">!</div>
-        <h3 class="custom-modal-title" id="customModalTitle">Pemberitahuan</h3>
+        <div class="custom-modal-head">
+            <div class="custom-modal-icon" id="customModalIcon" aria-hidden="true">!</div>
+            <h3 class="custom-modal-title" id="customModalTitle">Pemberitahuan</h3>
+        </div>
         <p class="custom-modal-message" id="customModalMessage"></p>
         <div class="custom-modal-actions">
             <button type="button" class="custom-modal-btn custom-modal-btn-secondary" id="customModalCancel" hidden>Batal</button>
-            <button type="button" class="custom-modal-btn custom-modal-btn-primary" id="customModalConfirm">OK</button>
+            <button type="button" class="custom-modal-btn custom-modal-btn-primary" id="customModalConfirm">Mengerti</button>
         </div>
     </div>
 </div>
@@ -725,7 +745,7 @@ body{
         titleEl.textContent = String(title || 'Pemberitahuan');
         msgEl.textContent = String(message || '');
         btnCancel.hidden = true;
-        btnConfirm.textContent = 'OK';
+        btnConfirm.textContent = 'Mengerti';
         onConfirmCb = null;
         onCloseCb = typeof onClose === 'function' ? onClose : null;
         overlay.hidden = false;

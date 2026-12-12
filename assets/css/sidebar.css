@@ -1,136 +1,294 @@
-/* ===== SIDEBAR PINK MODERN ===== */
-.sidebar {
-  width: 260px;
-  background: #ffffff;
-  height: 100vh;
-  padding: 32px 20px 24px 20px;
-  box-shadow: 4px 0 20px rgba(26, 10, 18, 0.05);
+/* ==========================================================================
+   TOP FLOATING NAVBAR & MOBILE MENU — Unified Across Beautyland
+   ========================================================================== */
+
+.floating-header {
   position: sticky;
   top: 0;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-  overflow-x: hidden;
-  z-index: 10;
+  z-index: 100;
+  padding: 12px 24px 0;
 }
 
-.sidebar h2 {
-  font-family: 'Playfair Display', serif;
-  color: #1a0a12; /* Warna dark dari login */
-  font-size: 20px;
-  margin-bottom: 36px;
-  text-align: center;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  flex-shrink: 0;
-}
-
-.menu {
-  list-style: none;
-  flex: 1;
-  overflow-x: hidden;
-  overflow-y: auto;
-  margin: 0 0 16px 0;
-  padding: 0 4px 0 0;
-}
-
-.menu li {
-  margin-bottom: 8px;
-}
-
-.menu a {
-  display: flex;
-  align-items: center;
-  padding: 14px 20px;
-  border-radius: 14px;
-  text-decoration: none;
-  color: #8a6070; /* Warna muted dari login */
-  font-size: 14px;
-  font-weight: 500;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* Hover State */
-.menu a:hover {
-  background: #fff0f5; /* pink-50 */
-  color: #ff7aa2; /* rose */
-  transform: translateX(4px);
-}
-
-/* Active State - Menggunakan Gradient Identik dengan login.php */
-.menu a.active {
-  background: linear-gradient(135deg, #ff7aa2, #ff4f81);
-  color: #ffffff;
-  box-shadow: 0 8px 20px rgba(255, 79, 129, 0.25);
-  font-weight: 600;
-}
-
-.sidebar-footer {
-  margin-top: auto;
-  padding-top: 16px;
-  border-top: 1px solid #f4e2ea;
+.floating-nav-pill {
+  max-width: 1360px;
+  margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 20px;
+  padding: 10px 14px 10px 24px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid #EAE2E5;
+  box-shadow: 0 8px 28px rgba(30, 20, 24, 0.05);
+}
+
+.nav-brand-group {
+  display: flex;
+  align-items: center;
   gap: 10px;
   flex-shrink: 0;
 }
 
-.sidebar-profile-link {
-  flex: 1;
+.wordmark {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #1E1418;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav-role-tag {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7F6E75;
+  background: #F5EFF2;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.nav-menu-links {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 11px 14px;
-  border-radius: 14px;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.nav-menu-links a {
   text-decoration: none;
-  background: #fff7fa;
-  border: 1px solid #f5dde7;
-  color: #5c3a47;
   font-size: 14px;
+  font-weight: 500;
+  color: #5C4D53;
+  padding: 8px 15px;
+  border-radius: 999px;
+  transition: color 0.2s ease, background 0.2s ease;
+  white-space: nowrap;
+}
+
+.nav-menu-links a:hover {
+  color: #C83264;
+  background: #FAF0F4;
+}
+
+.nav-menu-links a.active {
+  color: #C83264;
+  background: #FAF0F4;
   font-weight: 600;
-  transition: all 0.25s ease;
 }
 
-.sidebar-profile-link:hover {
-  background: #fff0f5;
-  border-color: #ff9ebb;
-  color: #ff4f81;
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
-.sidebar-profile-link.active {
-  background: linear-gradient(135deg, #ff7aa2, #ff4f81);
-  border-color: transparent;
-  color: #ffffff;
-  box-shadow: 0 6px 16px rgba(255, 79, 129, 0.25);
-}
-
-.sidebar-logout-btn {
+.nav-profile-btn,
+.nav-logout-btn {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-width: 44px;
-  height: 44px;
-  padding: 0 12px;
-  border-radius: 14px;
+  gap: 7px;
   text-decoration: none;
-  color: #e11d48;
-  background: #fff1f2;
-  border: 1px solid #fecdd3;
-  font-size: 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13.5px;
   font-weight: 600;
-  transition: all 0.25s ease;
+  padding: 8px 16px;
+  border-radius: 999px;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  white-space: nowrap;
 }
 
-.sidebar-logout-btn:hover {
-  background: #e11d48;
-  border-color: #e11d48;
-  color: #ffffff;
-  box-shadow: 0 6px 16px rgba(225, 29, 72, 0.22);
+.nav-profile-btn {
+  background: #F5EFF2;
+  color: #1E1418;
+  border: 1px solid #EAE2E5;
 }
 
-.sidebar-logout-full {
-  width: 100%;
-  justify-content: center;
+.nav-profile-btn:hover {
+  background: #FAF0F4;
+  border-color: rgba(200, 50, 100, 0.28);
+  color: #C83264;
+}
+
+.nav-profile-btn.active {
+  background: #FAF0F4;
+  border-color: rgba(200, 50, 100, 0.35);
+  color: #C83264;
+}
+
+.nav-logout-btn {
+  background: #FEF2F2;
+  color: #DC2626;
+  border: 1px solid rgba(220, 38, 38, 0.16);
+}
+
+.nav-logout-btn:hover {
+  background: #DC2626;
+  border-color: #DC2626;
+  color: #FFFFFF;
+}
+
+/* Mobile Toggle Button (hidden on desktop) */
+.mobile-menu-toggle {
+  display: none;
+  appearance: none;
+  background: #F5EFF2;
+  border: 1px solid #EAE2E5;
+  color: #1E1418;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.mobile-menu-toggle:hover {
+  background: #FAF0F4;
+  border-color: rgba(200, 50, 100, 0.28);
+  color: #C83264;
+}
+
+/* Mobile Dropdown Drawer & Backdrop */
+.mobile-nav-drawer {
+  display: none;
+}
+
+.mobile-nav-backdrop {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .nav-menu-links,
+  .nav-actions {
+    display: none;
+  }
+
+  .mobile-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mobile-nav-drawer {
+    display: none;
+    max-width: 1360px;
+    margin: 10px auto 0;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid #EAE2E5;
+    border-radius: 20px;
+    padding: 12px;
+    box-shadow: 0 18px 42px rgba(30, 20, 24, 0.12);
+    position: relative;
+    z-index: 101;
+  }
+
+  .mobile-nav-drawer.is-open {
+    display: block;
+  }
+
+  .mobile-drawer-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .mobile-drawer-links a {
+    display: flex;
+    align-items: center;
+    padding: 11px 14px;
+    border-radius: 12px;
+    text-decoration: none;
+    color: #5C4D53;
+    font-size: 14.5px;
+    font-weight: 500;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .mobile-drawer-links a:hover,
+  .mobile-drawer-links a.active {
+    background: #FAF0F4;
+    color: #C83264;
+    font-weight: 600;
+  }
+
+  .mobile-drawer-footer {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #EFE8EB;
+    display: flex;
+    gap: 8px;
+  }
+
+  .mobile-drawer-footer a {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .mobile-nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(30, 20, 24, 0.28);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+    z-index: 90;
+  }
+
+  .mobile-nav-backdrop.is-open {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+@media (max-width: 767px) {
+  .floating-header {
+    top: 0;
+    padding: 8px 16px 0;
+  }
+
+  .floating-nav-pill {
+    padding: 8px 10px 8px 16px;
+    gap: 10px;
+  }
+
+  .wordmark {
+    font-size: 15px;
+    letter-spacing: 0.12em;
+  }
+}
+
+@media (max-width: 390px) {
+  .floating-nav-pill {
+    padding: 7px 8px 7px 14px;
+    gap: 8px;
+  }
+
+  .wordmark {
+    font-size: 13.5px;
+    letter-spacing: 0.1em;
+  }
+
+  .mobile-menu-toggle {
+    padding: 6px 12px;
+    font-size: 12.5px;
+  }
 }

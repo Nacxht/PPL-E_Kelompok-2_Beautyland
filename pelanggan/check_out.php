@@ -3,6 +3,7 @@ session_start();
 
 require_once __DIR__ . '/../includes/conn.php';
 require_once __DIR__ . '/../includes/stock_reservation.php';
+require_once __DIR__ . '/../includes/alamat_validator.php';
 
 if (!isset($_SESSION['user']) || ($_SESSION['role'] ?? '') !== 'pelanggan' || !isset($_SESSION['id_pelanggan'])) {
     header("Location: ../login.php");
@@ -174,7 +175,10 @@ if (count($items) === 0) {
     exit;
 }
 
-$alamat_default = trim((string)($checkout_old['alamat'] ?? $data_user['alamat'] ?? ''));
+$alamat_profil = trim((string)($data_user['alamat'] ?? ''));
+$alamat_default = isset($checkout_old['alamat'])
+    ? trim((string)$checkout_old['alamat'])
+    : '';
 
 // ======================================
 // TOTAL
@@ -192,149 +196,222 @@ foreach ($items as $item) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Checkout - Beautyland</title>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/global.css">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/sidebar.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/global.css?v=<?= @filemtime(__DIR__ . '/../assets/css/global.css') ?: '1' ?>">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/sidebar.css?v=<?= @filemtime(__DIR__ . '/../assets/css/sidebar.css') ?: '1' ?>">
 
     <style>
-        body{
-            font-family:'DM Sans',sans-serif;
-            background:#fbf6f8;
-            display:flex;
-            margin: 0;
+        .checkout-shell {
+            width: 100%;
         }
 
-        .main{
-            flex:1;
-            padding:40px;
-            height:100vh;
-            overflow-y:auto;
-            box-sizing: border-box;
+        .checkout-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
         }
 
-        .header-text h1{
-            font-family:'Playfair Display',serif;
-            font-size:34px;
-            color:#1a0a12;
-            margin-bottom:8px;
-            margin-top: 0;
+        .card {
+            border-radius: 18px;
+            padding: 24px 26px;
         }
 
-        .header-text p{
-            color:#8a6070;
-            margin-bottom:30px;
-            font-size:14px;
-        }
-
-        .checkout-grid{
-            display:grid;
-            grid-template-columns:1.5fr 1.1fr;
-            gap:30px;
-            align-items: start;
-        }
-
-        .card{
-            background:white;
-            border-radius:24px;
-            padding:30px;
-            box-shadow:0 6px 18px rgba(0,0,0,0.02);
-            border:1px solid rgba(240,221,229,0.6);
-            box-sizing: border-box;
-        }
-
-        .card-title{
-            font-family:'Playfair Display',serif;
-            font-size:22px;
-            margin-bottom:25px;
-            color:#1a0a12;
+        .card-title {
+            font-family: var(--font-display);
+            font-size: 20px;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--divider-line);
+            color: var(--text-main);
             font-weight: 700;
         }
 
-        .product-item{
-            display:flex;
-            align-items:center;
-            gap:18px;
-            padding:20px 0;
-            border-bottom:1px solid #f6edf0;
+        .product-item {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding: 18px 0;
+            border-bottom: 1px solid var(--divider-line);
         }
 
-        .product-item:first-child{
-            padding-top: 0;
+        .product-item:first-child {
+            padding-top: 4px;
         }
 
-        .product-item:last-child{
-            border-bottom:none;
-            padding-bottom: 0;
+        .product-item:last-child {
+            border-bottom: none;
+            padding-bottom: 4px;
         }
 
-        .product-item img{
-            width:85px;
-            height:85px;
-            border-radius:16px;
-            object-fit:cover;
-            border:1px solid #f0f0f0;
+        .product-item img {
+            width: 74px;
+            height: 74px;
+            border-radius: 12px;
+            object-fit: cover;
+            background: var(--surface-soft);
+            border: 1px solid var(--divider-line);
+            flex-shrink: 0;
         }
 
-        .product-info{
-            flex:1;
+        .product-info {
+            flex: 1;
+            min-width: 0;
         }
 
-        .product-info h4{
-            font-size:16px;
-            color:#1a0a12;
-            margin: 0 0 8px 0;
-            font-weight:700;
+        .product-info h4 {
+            font-size: 15.5px;
+            color: var(--text-main);
+            margin: 0 0 4px 0;
+            font-weight: 600;
         }
 
-        .product-price{
-            font-weight:700;
-            color:#ff4f81;
-            font-size:16px;
+        .product-meta {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .product-stock {
+            font-size: 12px;
+            margin-top: 3px;
+        }
+
+        .product-price {
+            font-weight: 700;
+            color: var(--text-main);
+            font-size: 15.5px;
+            min-width: 112px;
+            text-align: right;
             white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .qty-stepper {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--surface-soft);
+            border: 1px solid var(--input-border);
+            border-radius: 999px;
+            padding: 3px 4px;
+        }
+
+        .qty-btn {
+            width: 28px;
+            height: 28px;
+            border: none;
+            border-radius: 50%;
+            background: transparent;
+            color: var(--text-main);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.18s ease, color 0.18s ease;
+        }
+
+        .qty-btn:hover {
+            background: var(--primary-soft-bg);
+            color: var(--brand-primary);
+        }
+
+        .qty-input {
+            width: 34px;
+            text-align: center;
+            border: none;
+            background: transparent;
+            font-family: var(--font-body);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .btn-remove-item {
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            border-radius: 8px;
+            padding: 5px 9px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: var(--font-body);
+            transition: background 0.18s ease, color 0.18s ease;
+        }
+
+        .btn-remove-item:hover {
+            background: var(--danger-soft-bg);
+            color: var(--danger-soft-text);
         }
 
         /* --- STYLING NOTA / STRUK BELANJA --- */
         .nota-box {
-            background: white;
-            padding: 30px;
-            border-radius: 24px;
-            border: 1px solid rgba(240,221,229,0.7);
-            box-shadow: 0 8px 24px rgba(0,0,0,0.02);
-            box-sizing: border-box;
+            padding: 24px 26px;
+            border-radius: 18px;
         }
 
         .nota-title {
-            font-family: 'Playfair Display', serif;
+            font-family: var(--font-display);
             font-size: 20px;
-            color: #1a0a12;
+            color: var(--text-main);
             font-weight: 700;
-            margin-bottom: 20px;
-            padding-bottom: 12px;
-            border-bottom: 2px dashed #f0dde5;
-            text-align: center;
+            margin-bottom: 22px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--divider-line);
+            text-align: left;
+        }
+
+        .nota-columns {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 32px;
+            align-items: start;
+        }
+
+        .nota-col-shipping,
+        .nota-col-summary {
+            min-width: 0;
+        }
+
+        .nota-col-summary {
+            border-left: 1px solid var(--divider-line);
+            padding-left: 32px;
         }
 
         .section-title {
-            font-size: 13px;
+            font-family: var(--font-body);
+            font-size: 12px;
             font-weight: 700;
-            color: #ff4f81;
+            color: var(--text-muted);
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.07em;
             margin-bottom: 12px;
-            margin-top: 5px;
+            margin-top: 4px;
         }
 
-        /* Data Penerima */
+        /* Data Penerima & Pengiriman */
         .customer-details {
             font-size: 14px;
-            color: #1a0a12;
-            line-height: 1.6;
-            margin-bottom: 20px;
+            color: var(--text-main);
+            line-height: 1.65;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed var(--divider-line);
         }
 
         .customer-details div span {
-            color: #8a6070;
+            color: var(--text-muted);
             display: inline-block;
             width: 70px;
+        }
+
+        .shipping-fields {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 4px;
         }
 
         /* Item List Struk */
@@ -351,7 +428,7 @@ foreach ($items as $item) {
         .nota-item-main {
             display: flex;
             justify-content: space-between;
-            color: #1a0a12;
+            color: var(--text-main);
             font-weight: 600;
         }
 
@@ -362,7 +439,7 @@ foreach ($items as $item) {
 
         .nota-item-subtotal-calc {
             font-size: 13px;
-            color: #8a6070;
+            color: var(--text-muted);
             margin-top: 4px;
             display: flex;
             justify-content: space-between;
@@ -370,7 +447,7 @@ foreach ($items as $item) {
 
         .divider-nota {
             height: 1px;
-            border-top: 1px dashed #f0dde5;
+            border-top: 1px solid var(--divider-line);
             margin: 20px 0;
         }
 
@@ -378,81 +455,66 @@ foreach ($items as $item) {
         .summary-row {
             display: flex;
             justify-content: space-between;
-            margin-bottom: 12px;
+            margin-bottom: 11px;
             font-size: 14px;
-            color: #8a6070;
+            color: var(--text-secondary);
         }
 
         .total-row-box {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 16px;
+            font-size: 15.5px;
             font-weight: 700;
-            background: #ff4f81;
-            color: white;
-            padding: 14px 20px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-main);
+            padding: 15px 18px;
             border-radius: 14px;
-            margin: 15px 0;
-            box-shadow: 0 6px 16px rgba(255, 79, 129, 0.15);
+            margin: 16px 0;
         }
 
         .total-row-box .price-grand {
-            font-size: 18px;
+            font-size: 19px;
+            color: var(--brand-primary);
+            font-variant-numeric: tabular-nums;
         }
 
         .payment-box {
-            background: #fdf2f6;
-            border: 1px solid #ffd4e1;
-            padding: 14px;
-            border-radius: 14px;
-            margin-bottom: 20px;
+            background: var(--surface-soft);
+            border: 1px solid var(--divider-line);
+            padding: 13px 16px;
+            border-radius: 12px;
+            margin-bottom: 18px;
         }
 
         .payment-box h5 {
-            color: #ff4f81;
-            margin: 0 0 6px 0;
-            font-size: 14px;
+            color: var(--text-main);
+            margin: 0 0 4px 0;
+            font-size: 13px;
             font-weight: 700;
         }
 
         .payment-box p {
-            font-size: 13px;
-            color: #8a6070;
-            line-height: 1.5;
+            font-size: 12.5px;
+            color: var(--text-muted);
+            line-height: 1.55;
             margin: 0;
         }
 
         .btn-checkout {
             width: 100%;
-            padding: 16px;
-            border: none;
-            border-radius: 16px;
-            background: #ff4f81;
-            color: white;
+            padding: 15px;
+            border-radius: 999px;
             font-size: 15px;
-            font-weight: 700;
+            font-weight: 600;
             cursor: pointer;
-            transition: 0.3s;
-            box-shadow: 0 6px 14px rgba(255, 79, 129, 0.2);
-        }
-
-        .btn-checkout:hover:not(:disabled) {
-            background: #e63e6d;
-            transform: translateY(-2px);
-        }
-
-        .btn-checkout:disabled {
-            background: #f0a8be;
-            cursor: not-allowed;
-            box-shadow: none;
-            transform: none;
         }
 
         .checkout-alert-error {
-            background: #fde8e8;
-            color: #9b1c1c;
-            border: 1px solid #f8b4b4;
+            background: var(--danger-soft-bg);
+            color: var(--danger-soft-text);
+            border: 1px solid rgba(220, 38, 38, 0.2);
             padding: 14px 18px;
             border-radius: 14px;
             font-size: 14px;
@@ -462,49 +524,82 @@ foreach ($items as $item) {
 
         .form-field {
             width: 100%;
-            padding: 11px 14px;
-            border: 1.5px solid #f0dde5;
-            border-radius: 12px;
-            font-family: 'DM Sans', sans-serif;
-            font-size: 14px;
-            color: #1a0a12;
-            background: #fffafb;
             box-sizing: border-box;
+            padding: 11px 14px;
+            border-radius: 12px;
+            font-family: var(--font-body);
+            font-size: 14px;
+            color: var(--text-main);
+            background: var(--surface-soft);
             outline: none;
-            transition: 0.2s;
         }
 
-        .form-field:focus {
-            border-color: #ff4f81;
-            background: #ffffff;
-            box-shadow: 0 0 0 3px rgba(255, 79, 129, 0.1);
+        textarea.form-field {
+            resize: vertical;
+            min-height: 72px;
+            line-height: 1.5;
         }
 
         .form-label {
             display: block;
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 600;
-            color: #1a0a12;
+            color: var(--text-main);
             margin-bottom: 6px;
+        }
+
+        .label-with-action {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .label-with-action .form-label {
+            margin-bottom: 0;
+        }
+
+        .btn-inline-chip {
+            border: 1px solid var(--border-rose);
+            background: var(--primary-soft-bg);
+            color: var(--brand-primary);
+            border-radius: 999px;
+            padding: 4px 11px;
+            font-family: var(--font-body);
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .btn-inline-chip:hover {
+            background: var(--brand-primary);
+            color: #ffffff;
+        }
+
+        .form-field.is-invalid {
+            border-color: var(--danger-soft-text) !important;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.10) !important;
         }
 
         .btn-cek-ongkir {
             margin-top: 10px;
             padding: 10px 16px;
-            border: none;
-            border-radius: 10px;
-            background: #fff0f5;
-            color: #ff4f81;
-            border: 1px solid #ffccd9;
-            font-family: 'DM Sans', sans-serif;
+            border-radius: 999px;
+            background: var(--primary-soft-bg);
+            color: var(--brand-primary);
+            border: 1px solid var(--border-rose);
+            font-family: var(--font-body);
             font-size: 13px;
-            font-weight: 700;
+            font-weight: 600;
             cursor: pointer;
             transition: 0.2s;
         }
 
         .btn-cek-ongkir:hover:not(:disabled) {
-            background: #ff4f81;
+            background: var(--brand-primary);
             color: #ffffff;
         }
 
@@ -514,9 +609,19 @@ foreach ($items as $item) {
         }
 
         .status-text {
-            font-size: 13px;
-            color: #8a6070;
+            font-size: 12.5px;
+            color: var(--text-muted);
             margin: 6px 0 0 0;
+        }
+
+        .status-text.is-selected {
+            color: var(--brand-primary);
+            font-weight: 500;
+        }
+
+        .status-text.is-error {
+            color: var(--danger-soft-text);
+            font-weight: 500;
         }
 
         .lokasi-autocomplete {
@@ -525,14 +630,15 @@ foreach ($items as $item) {
 
         .lokasi-suggestions {
             position: absolute;
-            top: calc(100% + 4px);
+            top: calc(100% + 6px);
             left: 0;
             right: 0;
             z-index: 30;
-            background: #ffffff;
-            border: 1.5px solid #f0dde5;
-            border-radius: 12px;
-            box-shadow: 0 10px 25px rgba(26, 10, 18, 0.1);
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            box-shadow: 0 14px 34px rgba(26, 10, 18, 0.12);
             max-height: 220px;
             overflow-y: auto;
         }
@@ -543,11 +649,11 @@ foreach ($items as $item) {
             text-align: left;
             padding: 10px 14px;
             border: none;
-            border-bottom: 1px solid #f7edf1;
+            border-bottom: 1px solid var(--divider-line);
             background: transparent;
-            font-family: 'DM Sans', sans-serif;
+            font-family: var(--font-body);
             font-size: 13px;
-            color: #1a0a12;
+            color: var(--text-main);
             cursor: pointer;
             transition: background 0.15s;
         }
@@ -558,53 +664,55 @@ foreach ($items as $item) {
 
         .lokasi-suggestion-item:hover,
         .lokasi-suggestion-item.active {
-            background: #fff0f5;
-            color: #ff4f81;
+            background: var(--primary-soft-bg);
+            color: var(--brand-primary);
         }
 
         .quick-chips {
             display: flex;
             flex-wrap: wrap;
+            align-items: center;
             gap: 6px;
             margin-top: 8px;
         }
 
-        .quick-chip {
-            border: 1px solid #f0dde5;
-            background: #fffafb;
-            color: #8a6070;
-            border-radius: 999px;
-            padding: 4px 10px;
+        .quick-chips-label {
             font-size: 12px;
-            font-family: 'DM Sans', sans-serif;
+            color: var(--text-muted);
+            margin-right: 2px;
+        }
+
+        .quick-chip {
+            border: 1px solid var(--input-border);
+            background: var(--surface-soft);
+            color: var(--text-secondary);
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-family: var(--font-body);
+            font-size: 12px;
             cursor: pointer;
-            transition: 0.15s;
+            transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
         }
 
         .quick-chip:hover {
-            border-color: #ff4f81;
-            color: #ff4f81;
-            background: #fff0f5;
+            border-color: var(--brand-rose);
+            color: var(--brand-primary);
+            background: var(--primary-soft-bg);
         }
 
         .empty {
             text-align: center;
-            color: #8a6070;
+            color: var(--text-muted);
             padding: 30px;
-        }
-
-        @media (max-width: 992px) {
-            .checkout-grid {
-                grid-template-columns: 1fr;
-            }
         }
 
         /* Custom Modal */
         .custom-modal-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(26, 10, 18, 0.45);
-            backdrop-filter: blur(3px);
+            background: rgba(30, 20, 24, 0.42);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -621,89 +729,186 @@ foreach ($items as $item) {
         }
 
         .custom-modal-card {
-            background: #ffffff;
-            border: 1px solid rgba(240, 221, 229, 0.9);
-            border-radius: 22px;
-            padding: 28px;
+            background: var(--surface-pure);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            padding: 24px 24px 22px;
             width: 100%;
-            max-width: 400px;
-            box-shadow: 0 20px 50px rgba(26, 10, 18, 0.18);
-            transform: scale(0.95);
-            transition: transform 0.2s ease;
-            text-align: center;
+            max-width: 410px;
+            box-shadow: 0 22px 52px rgba(30, 20, 24, 0.16);
+            transform: translateY(8px) scale(0.97);
+            transition: transform 0.22s var(--ease-editorial);
+            text-align: left;
             box-sizing: border-box;
         }
 
         .custom-modal-overlay.is-open .custom-modal-card {
-            transform: scale(1);
+            transform: translateY(0) scale(1);
+        }
+
+        .custom-modal-head {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--divider-line);
         }
 
         .custom-modal-icon {
-            width: 48px;
-            height: 48px;
-            margin: 0 auto 14px;
-            border-radius: 14px;
-            background: #fff0f5;
-            color: #ff4f81;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--primary-soft-bg);
+            border: 1px solid var(--border-rose);
+            color: var(--brand-primary);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 22px;
+            font-size: 16px;
             font-weight: 700;
+            flex-shrink: 0;
         }
 
         .custom-modal-title {
-            font-family: 'Playfair Display', serif;
-            font-size: 20px;
+            font-family: var(--font-display);
+            font-size: 19px;
             font-weight: 700;
-            color: #1a0a12;
-            margin: 0 0 8px 0;
+            color: var(--text-main);
+            margin: 0;
+            line-height: 1.25;
         }
 
         .custom-modal-message {
             font-size: 14px;
-            color: #8a6070;
-            line-height: 1.5;
-            margin: 0 0 22px 0;
+            color: var(--text-secondary);
+            line-height: 1.55;
+            margin: 0 0 18px 0;
             word-break: break-word;
+        }
+
+        .custom-modal-detail {
+            background: var(--surface-soft);
+            border: 1px solid var(--divider-line);
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin: -6px 0 18px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .custom-modal-detail[hidden] {
+            display: none;
+        }
+
+        .custom-modal-detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            font-size: 13px;
+        }
+
+        .custom-modal-detail-label {
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .custom-modal-detail-value {
+            color: var(--text-main);
+            font-weight: 600;
+            text-align: right;
+            word-break: break-word;
+        }
+
+        .custom-modal-detail-value.is-conflict {
+            color: var(--danger-soft-text);
         }
 
         .custom-modal-actions {
             display: flex;
             gap: 10px;
-            justify-content: center;
+            justify-content: flex-end;
         }
 
         .custom-modal-btn {
             flex: 1;
             padding: 11px 18px;
-            border-radius: 12px;
+            border-radius: 999px;
             border: none;
-            font-family: 'DM Sans', sans-serif;
-            font-size: 14px;
+            font-family: var(--font-body);
+            font-size: 13.5px;
             font-weight: 600;
             cursor: pointer;
-            transition: background 0.2s ease;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
         }
 
         .custom-modal-btn-primary {
-            background: #ff4f81;
+            background: linear-gradient(135deg, var(--brand-rose), var(--brand-primary));
             color: #ffffff;
+            box-shadow: 0 6px 16px rgba(200, 50, 100, 0.2);
         }
 
         .custom-modal-btn-primary:hover {
-            background: #e63e6d;
+            filter: brightness(1.03);
+            box-shadow: 0 8px 20px rgba(200, 50, 100, 0.26);
         }
 
         .custom-modal-btn-secondary {
-            background: #fbf6f8;
-            color: #8a6070;
-            border: 1px solid #f0dde5;
+            background: var(--surface-soft);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
         }
 
         .custom-modal-btn-secondary:hover {
-            background: #f5eaf0;
-            color: #1a0a12;
+            background: var(--surface-muted);
+            color: var(--text-main);
+        }
+
+        @media (max-width: 960px) {
+            .nota-columns {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+
+            .nota-col-summary {
+                border-left: none;
+                padding-left: 0;
+                border-top: 1px solid var(--divider-line);
+                padding-top: 22px;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .product-item {
+                flex-wrap: wrap;
+                gap: 12px;
+                padding: 16px 0;
+            }
+
+            .product-item img {
+                width: 64px;
+                height: 64px;
+            }
+
+            .product-info {
+                flex: 1 1 calc(100% - 88px);
+            }
+
+            .product-price {
+                text-align: left;
+                min-width: 0;
+            }
+
+            .btn-remove-item {
+                margin-left: auto;
+            }
+
+            .total-row-box {
+                padding: 13px 16px;
+                font-size: 15px;
+            }
         }
     </style>
 
@@ -791,14 +996,14 @@ foreach ($items as $item) {
                 input.value = jumlah - 1;
                 updateSubtotal(input, hargaItem, index);
             } else {
-                showAlertModal('Jumlah Minimal', 'Minimal 1');
+                showAlertModal('Jumlah Minimal', 'Minimal pembelian adalah 1 produk.');
             }
         }
 
         function hapusItemCheckout(idProduk, namaProduk) {
             showConfirmModal(
                 'Hapus Produk',
-                'Yakin ingin menghapus "' + namaProduk + '" dari daftar checkout?',
+                'Hapus "' + namaProduk + '" dari daftar checkout?',
                 function () {
                     window.location.href = 'check_out.php?hapus_item=' + encodeURIComponent(idProduk);
                 }
@@ -812,9 +1017,12 @@ foreach ($items as $item) {
     <?php require_once __DIR__ . '/../includes/sidebar_user.php'; ?>
 
     <div class="main">
-        <div class="header-text">
-            <h1>Checkout Pesanan</h1>
-            <p>Periksa kembali produk sebelum melanjutkan pembayaran</p>
+      <div class="checkout-shell">
+        <div class="topbar-modern">
+            <div class="header-text">
+                <h1>Checkout Pesanan</h1>
+                <p>Periksa kembali produk sebelum melanjutkan pembayaran</p>
+            </div>
         </div>
 
         <?php if (!empty($checkout_error)): ?>
@@ -826,43 +1034,39 @@ foreach ($items as $item) {
         <form action="proses_checkout.php" method="POST" id="formCheckout">
             <div class="checkout-grid">
 
-                <!-- KOLOM KIRI: UPDATE PRODUK -->
+                <!-- BAGIAN ATAS: PRODUK DIPILIH -->
                 <div class="card">
                     <div class="card-title">Produk Dipilih</div>
 
                     <?php if(count($items) > 0): ?>
                         <?php foreach($items as $key => $item): ?>
                         <div class="product-item">
-                            <img src="<?= BASE_URL ?>/assets/gambar/<?= htmlspecialchars((string)$item['gambar'], ENT_QUOTES, 'UTF-8'); ?>" alt="<?= htmlspecialchars((string)$item['nama_produk'], ENT_QUOTES, 'UTF-8'); ?>">
+                            <img src="<?= BASE_URL ?>/assets/gambar/<?= rawurlencode((string)$item['gambar']); ?>" alt="<?= htmlspecialchars((string)$item['nama_produk'], ENT_QUOTES, 'UTF-8'); ?>">
 
                             <div class="product-info">
                                 <h4><?= htmlspecialchars((string)$item['nama_produk'], ENT_QUOTES, 'UTF-8'); ?></h4>
-                                <div style="font-size: 12px; color: <?= (int)$item['stok_tersedia'] > 0 ? '#8a6070' : '#dc2626'; ?>;">
+                                <p class="product-meta">Rp <?= number_format($item['harga'],0,',','.'); ?> / pcs</p>
+                                <div class="product-stock" style="color: <?= (int)$item['stok_tersedia'] > 0 ? 'var(--text-muted)' : '#dc2626'; ?>;">
                                     Sisa stok tersedia: <?= (int)$item['stok_tersedia']; ?>
                                 </div>
-
-                                <div style="display:flex; align-items:center; gap:10px; margin-top:10px;">
-                                    <!-- MINUS -->
-                                    <button type="button" onclick="kurangJumlah(<?= $key; ?>, <?= $item['harga']; ?>)" style="width:32px; height:32px; border:none; border-radius:8px; background:#ffe8ee; color:#ff4f81; font-size:18px; cursor:pointer; font-weight:bold;">-</button>
-
-                                    <!-- INPUT QUANTITY -->
-                                    <input type="text" name="jumlah[]" id="jumlah<?= $key; ?>" value="<?= $item['jumlah']; ?>" readonly style="width:45px; text-align:center; border:none; background:#fbf6f8; border-radius:8px; padding:8px; font-weight:600; box-sizing: border-box;">
-
-                                    <!-- PLUS -->
-                                    <button type="button" onclick="tambahJumlah(<?= $key; ?>, <?= $item['harga']; ?>)" style="width:32px; height:32px; border:none; border-radius:8px; background:#ff4f81; color:white; font-size:18px; cursor:pointer; font-weight:bold;">+</button>
-
-                                    <span style="font-size: 13px; color: #8a6070; margin-left: 5px;">
-                                        x Rp <?= number_format($item['harga'],0,',','.'); ?>
-                                    </span>
-                                </div>
                             </div>
 
-                            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
-                                <div class="product-price" id="subtotal<?= $key; ?>">
-                                    Rp <?= number_format($item['harga'] * $item['jumlah'], 0, ',', '.'); ?>
-                                </div>
-                                <button type="button" onclick='hapusItemCheckout(<?= (int)$item["id_produk"]; ?>, <?= json_encode((string)$item["nama_produk"]); ?>)' style="background:#ffe8ee; color:#ff4f81; border:none; border-radius:8px; padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif;">Hapus</button>
+                            <div class="qty-stepper">
+                                <!-- MINUS -->
+                                <button type="button" class="qty-btn" onclick="kurangJumlah(<?= $key; ?>, <?= $item['harga']; ?>)" aria-label="Kurangi jumlah">-</button>
+
+                                <!-- INPUT QUANTITY -->
+                                <input type="text" name="jumlah[]" id="jumlah<?= $key; ?>" class="qty-input" value="<?= $item['jumlah']; ?>" readonly>
+
+                                <!-- PLUS -->
+                                <button type="button" class="qty-btn" onclick="tambahJumlah(<?= $key; ?>, <?= $item['harga']; ?>)" aria-label="Tambah jumlah">+</button>
                             </div>
+
+                            <div class="product-price" id="subtotal<?= $key; ?>">
+                                Rp <?= number_format($item['harga'] * $item['jumlah'], 0, ',', '.'); ?>
+                            </div>
+
+                            <button type="button" class="btn-remove-item" onclick='hapusItemCheckout(<?= (int)$item["id_produk"]; ?>, <?= json_encode((string)$item["nama_produk"]); ?>)'>Hapus</button>
                         </div>
 
                         <!-- HIDDEN DATA PER ITEM -->
@@ -874,50 +1078,61 @@ foreach ($items as $item) {
                     <?php endif; ?>
                 </div>
 
-                <!-- KOLOM KANAN: SATU BOX NOTA / STRUK INTEGRASI -->
+                <!-- BAGIAN BAWAH: NOTA / STRUK BELANJA -->
                 <div class="nota-box">
                     <div class="nota-title">Struk Belanja Anda</div>
 
-                    <!-- DATA PENERIMA -->
-                    <div class="section-title">Tujuan Pengiriman</div>
+                    <div class="nota-columns">
+                    <div class="nota-col-shipping">
+                    <!-- DATA PENERIMA & TUJUAN PENGIRIMAN -->
+                    <div class="section-title">Tujuan &amp; Ongkos Kirim</div>
                     <div class="customer-details">
                         <div><span>Nama :</span> <b><?= htmlspecialchars((string)($data_user['nama'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></b></div>
                         <div><span>No HP :</span> <?= htmlspecialchars((string)($data_user['no_hp'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></div>
-                        <div style="margin-top:10px;">
-                            <label for="alamatPengiriman" class="form-label">Alamat Lengkap Pengiriman</label>
-                            <textarea name="alamat" id="alamatPengiriman" class="form-field" rows="2" required minlength="5" placeholder="Contoh: Jl. Melati No. 12, RT 02/RW 03, Surabaya"><?= htmlspecialchars($alamat_default, ENT_QUOTES, 'UTF-8'); ?></textarea>
-                        </div>
                     </div>
 
-                    <!-- PILIH LOKASI TUJUAN -->
-                    <div class="section-title">Cek Ongkos Kirim</div>
-                    <div style="margin-bottom:15px;">
-                        <label for="cariTujuan" class="form-label">Cari Kecamatan / Kelurahan</label>
-                        <div class="lokasi-autocomplete">
-                            <input type="text" id="cariTujuan" class="form-field" placeholder="Ketik kecamatan/kelurahan, misal: Kamal atau Surabaya" autocomplete="off" maxlength="60" aria-autocomplete="list" aria-controls="saranLokasi">
-                            <div id="saranLokasi" class="lokasi-suggestions" role="listbox" hidden aria-label="Saran lokasi pengiriman"></div>
+                    <div class="shipping-fields">
+                        <div>
+                            <label for="cariTujuan" class="form-label">Kecamatan / Kelurahan Tujuan</label>
+                            <div class="lokasi-autocomplete">
+                                <input type="text" id="cariTujuan" class="form-field" placeholder="Ketik kecamatan, kelurahan, atau kode pos (misal: Kamal)" autocomplete="off" maxlength="60" aria-autocomplete="list" aria-controls="saranLokasi">
+                                <div id="saranLokasi" class="lokasi-suggestions" role="listbox" hidden aria-label="Saran lokasi pengiriman"></div>
+                            </div>
+                            <p id="statusLokasi" role="status" class="status-text">Ketik minimal 3 karakter, lalu pilih wilayah dari daftar saran.</p>
+                            <div class="quick-chips" aria-label="Contoh kata kunci pencarian lokasi">
+                                <span class="quick-chips-label">Contoh cari:</span>
+                                <button type="button" class="quick-chip" data-lokasi-q="Kamal">Kamal</button>
+                                <button type="button" class="quick-chip" data-lokasi-q="Bangkalan">Bangkalan</button>
+                                <button type="button" class="quick-chip" data-lokasi-q="Surabaya">Surabaya</button>
+                                <button type="button" class="quick-chip" data-lokasi-q="Sidoarjo">Sidoarjo</button>
+                                <button type="button" class="quick-chip" data-lokasi-q="Jakarta">Jakarta</button>
+                                <button type="button" class="quick-chip" data-lokasi-q="Bandung">Bandung</button>
+                            </div>
+                            <input type="hidden" id="idTujuan" value="">
                         </div>
-                        <div class="quick-chips" aria-label="Contoh kata kunci lokasi">
-                            <button type="button" class="quick-chip" data-lokasi-q="Kamal">Kamal</button>
-                            <button type="button" class="quick-chip" data-lokasi-q="Bangkalan">Bangkalan</button>
-                            <button type="button" class="quick-chip" data-lokasi-q="Surabaya">Surabaya</button>
-                            <button type="button" class="quick-chip" data-lokasi-q="Sidoarjo">Sidoarjo</button>
-                            <button type="button" class="quick-chip" data-lokasi-q="Jakarta">Jakarta</button>
-                            <button type="button" class="quick-chip" data-lokasi-q="Bandung">Bandung</button>
+
+                        <div>
+                            <div class="label-with-action">
+                                <label for="alamatPengiriman" class="form-label">Detail Alamat (Jalan, No. Rumah, RT/RW, Patokan)</label>
+                                <?php if ($alamat_profil !== ''): ?>
+                                    <button type="button" id="btnPakaiAlamatProfil" class="btn-inline-chip">Gunakan alamat profil</button>
+                                <?php endif; ?>
+                            </div>
+                            <textarea name="alamat" id="alamatPengiriman" class="form-field" rows="2" required minlength="5" spellcheck="false" placeholder="Contoh: Perum Telang Indah Blok C No. 12, dekat Masjid (wilayah ikut pilihan di atas)"><?= htmlspecialchars($alamat_default, ENT_QUOTES, 'UTF-8'); ?></textarea>
+                            <p id="statusAlamat" role="status" class="status-text">Isi detail jalan, nomor rumah, RT/RW, atau patokan sesuai wilayah tujuan di atas.</p>
                         </div>
-                        <input type="hidden" id="idTujuan" value="">
-                        <p id="statusLokasi" role="status" class="status-text">Ketik minimal 3 karakter untuk melihat saran lokasi.</p>
-                    </div>
-                    <div style="margin-bottom:10px;">
-                        <label for="pilihanOngkir" class="form-label">Layanan Pengiriman</label>
-                        <select id="pilihanOngkir" disabled class="form-field">
-                            <option value="">Pilih layanan pengiriman</option>
-                        </select>
-                    </div>
-                    <p id="pesanOngkir" role="status" class="status-text">Cari dan pilih lokasi tujuan untuk melihat ongkir.</p>
 
-                    <div class="divider-nota"></div>
+                        <div>
+                            <label for="pilihanOngkir" class="form-label">Layanan Pengiriman</label>
+                            <select id="pilihanOngkir" disabled class="form-field">
+                                <option value="">Pilih layanan pengiriman</option>
+                            </select>
+                            <p id="pesanOngkir" role="status" class="status-text">Pilih kecamatan/kelurahan tujuan di atas terlebih dahulu untuk melihat tarif kurir.</p>
+                        </div>
+                    </div>
+                    </div>
 
+                    <div class="nota-col-summary">
                     <!-- DAFTAR BARANG -->
                     <div class="section-title">Produk Belanja</div>
                     <div class="nota-item-container">
@@ -946,17 +1161,17 @@ foreach ($items as $item) {
                     <!-- RINGKASAN METODE, ONGKIR, & TOTAL -->
                     <div class="summary-row">
                         <span>Total Qty</span>
-                        <span id="totalItemCount" style="font-weight: 600; color: #1a0a12;"><?= $jumlah_item; ?></span>
+                        <span id="totalItemCount" style="font-weight: 600; color: var(--text-main);"><?= $jumlah_item; ?></span>
                     </div>
 
                     <div class="summary-row">
                         <span>Ongkos Kirim</span>
-                        <span style="font-weight: 600; color: #1a0a12;" id="ongkirDisplay">Belum dipilih</span>
+                        <span style="font-weight: 600; color: var(--text-main);" id="ongkirDisplay">Belum dipilih</span>
                     </div>
 
                     <div class="summary-row">
                         <span>Metode Pembayaran</span>
-                        <span style="font-weight: 600; color: #ff4f81;">Midtrans (QRIS, VA, E-Wallet)</span>
+                        <span style="font-weight: 600; color: var(--text-main);">Midtrans (QRIS, VA, E-Wallet)</span>
                     </div>
 
                     <div class="total-row-box">
@@ -979,10 +1194,13 @@ foreach ($items as $item) {
                     </div>
 
                     <button type="submit" class="btn-checkout" id="btnCheckout" disabled>Lanjut ke Pembayaran</button>
+                    </div>
+                    </div>
                 </div>
 
             </div>
         </form>
+      </div>
 
         <script>
             const inputTujuan = document.getElementById('idTujuan');
@@ -1055,7 +1273,7 @@ foreach ($items as $item) {
                         pilihan.appendChild(option);
                     });
                     pilihan.disabled = false;
-                    pesan.textContent = 'Silakan pilih layanan pengiriman.';
+                    pesan.textContent = `Tersedia ${daftarTarif.length} pilihan kurir. Pilih salah satu untuk menghitung total bayar.`;
                 } catch (error) {
                     pesan.textContent = error.message;
                 }
@@ -1065,7 +1283,7 @@ foreach ($items as $item) {
                 resetOngkir();
                 pesan.textContent = inputTujuan.value.trim() !== ''
                     ? 'Memuat ongkos kirim...'
-                    : 'Cari dan pilih lokasi tujuan untuk melihat ongkir.';
+                    : 'Pilih kecamatan/kelurahan tujuan di atas terlebih dahulu untuk melihat tarif kurir.';
             });
 
             pilihan.addEventListener('change', function () {
@@ -1076,6 +1294,9 @@ foreach ($items as $item) {
                     document.getElementById('ongkirService').value = '';
                     document.getElementById('ongkirEtd').value = '';
                     document.getElementById('ongkirHarga').value = '';
+                    pesan.textContent = daftarTarif.length > 0
+                        ? `Pilih salah satu dari ${daftarTarif.length} layanan pengiriman yang tersedia.`
+                        : 'Pilih kecamatan/kelurahan tujuan di atas terlebih dahulu untuk melihat tarif kurir.';
                     tampilkanTotal();
                     return;
                 }
@@ -1087,30 +1308,191 @@ foreach ($items as $item) {
                 document.getElementById('ongkirService').value = String(item.service || '');
                 document.getElementById('ongkirEtd').value = String(item.estimasi || '-');
                 document.getElementById('ongkirHarga').value = String(ongkirTerpilih);
+                pesan.textContent = `${item.kurir} - ${item.service} (${item.estimasi}) • Ongkir Rp ${formatRupiah(ongkirTerpilih)}`;
                 tampilkanTotal();
             });
 
+            const WILAYAH_KONFLIK_GROUPS = <?= json_encode(get_wilayah_konflik_groups(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;
+            const WILAYAH_AWALAN_JALAN = <?= json_encode(get_wilayah_awalan_jalan(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;
+            const ALAMAT_PROFIL_DEFAULT = <?= json_encode($alamat_profil, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;
+
+            function normalisasiTeksWilayah(text) {
+                return String(text || '')
+                    .toLowerCase()
+                    .replace(/[^a-z0-9\s]/g, ' ')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+            }
+
+            function escapeRegexWilayah(str) {
+                return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            }
+
+            function ringkasLabelTujuanWilayah(destinationLabel) {
+                const rawParts = String(destinationLabel || '')
+                    .split(',')
+                    .map(p => p.trim())
+                    .filter(p => p !== '' && !/^\d{4,6}$/.test(p));
+                if (rawParts.length === 0) return String(destinationLabel || '').trim();
+
+                let picked;
+                if (rawParts.length >= 4) {
+                    picked = [rawParts[1], rawParts[2]];
+                } else if (rawParts.length >= 2) {
+                    picked = [rawParts[0], rawParts[1]];
+                } else {
+                    picked = [rawParts[0]];
+                }
+
+                const uniquePicked = [...new Set(picked)];
+                return uniquePicked
+                    .map(part => part
+                        .toLowerCase()
+                        .replace(/\b[a-z]/g, ch => ch.toUpperCase())
+                        .replace(/\bDki\b/g, 'DKI')
+                        .replace(/\bDi\b/g, 'DI'))
+                    .join(', ');
+            }
+
+            function cekKonflikWilayahAlamatDetail(alamat, destinationLabel) {
+                const normAlamat = normalisasiTeksWilayah(alamat);
+                const normTujuan = normalisasiTeksWilayah(destinationLabel);
+                if (!normAlamat || !normTujuan) return null;
+
+                const awalanRegex = new RegExp('(?:^|\\s)(?:' + WILAYAH_AWALAN_JALAN.map(escapeRegexWilayah).join('|') + ')$');
+                let workingAlamat = normAlamat;
+
+                for (const group of WILAYAH_KONFLIK_GROUPS) {
+                    if (!Array.isArray(group.terms) || group.terms.length === 0) continue;
+                    const termsPattern = group.terms.map(escapeRegexWilayah).join('|');
+                    const re = new RegExp('\\b(?:' + termsPattern + ')\\b', 'g');
+                    const matches = Array.from(workingAlamat.matchAll(re));
+                    if (matches.length === 0) continue;
+
+                    let hasNonStreetMention = false;
+                    for (const m of matches) {
+                        const before = workingAlamat.slice(0, m.index).trimEnd();
+                        if (before !== '' && awalanRegex.test(before)) {
+                            continue;
+                        }
+                        hasNonStreetMention = true;
+                        break;
+                    }
+
+                    if (!hasNonStreetMention) continue;
+
+                    for (const m of matches) {
+                        const start = m.index;
+                        const len = m[0].length;
+                        workingAlamat = workingAlamat.slice(0, start) + ' '.repeat(len) + workingAlamat.slice(start + len);
+                    }
+
+                    const tujuanRe = new RegExp('\\b(?:' + termsPattern + ')\\b');
+                    if (!tujuanRe.test(normTujuan)) {
+                        const tujuanRingkas = ringkasLabelTujuanWilayah(destinationLabel);
+                        return {
+                            region: group.label,
+                            destinationShort: tujuanRingkas,
+                            message: `Detail alamat menyebut ${group.label}, berbeda dengan tujuan (${tujuanRingkas}).`
+                        };
+                    }
+                }
+
+                return null;
+            }
+
+            function cekKonflikWilayahAlamat(alamat, destinationLabel) {
+                const detail = cekKonflikWilayahAlamatDetail(alamat, destinationLabel);
+                return detail ? detail.message : null;
+            }
+
+            const alamatEl = document.getElementById('alamatPengiriman');
+            const statusAlamatEl = document.getElementById('statusAlamat');
+            const destLabelEl = document.getElementById('ongkirDestinationLabel');
+            const btnPakaiAlamatProfil = document.getElementById('btnPakaiAlamatProfil');
+
+            function perbaruiStatusKonflikAlamat() {
+                const alamatVal = (alamatEl?.value || '').trim();
+                const destLabelVal = (destLabelEl?.value || '').trim();
+                const konflik = cekKonflikWilayahAlamat(alamatVal, destLabelVal);
+
+                if (alamatEl) {
+                    alamatEl.classList.toggle('is-invalid', Boolean(konflik));
+                }
+                if (statusAlamatEl) {
+                    if (konflik) {
+                        statusAlamatEl.classList.add('is-error');
+                        statusAlamatEl.textContent = konflik;
+                    } else {
+                        statusAlamatEl.classList.remove('is-error');
+                        statusAlamatEl.textContent = 'Isi detail jalan, nomor rumah, RT/RW, atau patokan sesuai wilayah tujuan di atas.';
+                    }
+                }
+                return konflik;
+            }
+
+            if (alamatEl) {
+                alamatEl.addEventListener('input', perbaruiStatusKonflikAlamat);
+            }
+            if (inputTujuan) {
+                inputTujuan.addEventListener('input', perbaruiStatusKonflikAlamat);
+            }
+            if (btnPakaiAlamatProfil && alamatEl) {
+                btnPakaiAlamatProfil.addEventListener('click', () => {
+                    alamatEl.value = ALAMAT_PROFIL_DEFAULT;
+                    alamatEl.focus();
+                    perbaruiStatusKonflikAlamat();
+                });
+            }
+
             if (formCheckout) {
                 formCheckout.addEventListener('submit', function (e) {
-                    const alamatVal = (document.getElementById('alamatPengiriman')?.value || '').trim();
+                    const alamatVal = (alamatEl?.value || '').trim();
                     const destVal = (document.getElementById('ongkirDestinationId')?.value || '').trim();
+                    const destLabelVal = (destLabelEl?.value || '').trim();
                     const hargaVal = (document.getElementById('ongkirHarga')?.value || '').trim();
                     if (alamatVal.length < 5) {
                         e.preventDefault();
                         showAlertModal(
                             'Alamat Belum Lengkap',
-                            'Alamat pengiriman harus diisi dengan lengkap (minimal 5 karakter).',
+                            {
+                                message: 'Isi detail alamat minimal 5 karakter (jalan, nomor rumah, atau patokan).',
+                                confirmText: 'Isi Alamat'
+                            },
                             function () {
-                                document.getElementById('alamatPengiriman')?.focus();
+                                alamatEl?.focus();
                             }
                         );
                         return;
                     }
-                    if (!destVal || hargaVal === '' || ongkirTerpilih === null) {
+                    if (!destVal || !destLabelVal || hargaVal === '' || ongkirTerpilih === null) {
                         e.preventDefault();
                         showAlertModal(
-                            'Pengiriman Belum Dipilih',
-                            'Silakan pilih lokasi tujuan dan layanan pengiriman terlebih dahulu.'
+                            'Pengiriman Belum Lengkap',
+                            {
+                                message: 'Pilih kecamatan tujuan dan layanan pengiriman terlebih dahulu.',
+                                confirmText: 'Mengerti'
+                            }
+                        );
+                        return;
+                    }
+                    const konflikDetail = cekKonflikWilayahAlamatDetail(alamatVal, destLabelVal);
+                    if (konflikDetail) {
+                        e.preventDefault();
+                        perbaruiStatusKonflikAlamat();
+                        showAlertModal(
+                            'Alamat Tidak Sesuai',
+                            {
+                                message: 'Detail alamat menyebut wilayah yang berbeda dari tujuan pengiriman.',
+                                details: [
+                                    { label: 'Wilayah Tujuan', value: konflikDetail.destinationShort },
+                                    { label: 'Di Detail Alamat', value: konflikDetail.region, isConflict: true }
+                                ],
+                                confirmText: 'Perbaiki Alamat'
+                            },
+                            function () {
+                                alamatEl?.focus();
+                            }
                         );
                     }
                 });
@@ -1128,6 +1510,7 @@ foreach ($items as $item) {
 
                 function resetTujuan() {
                     idTujuan.value = '';
+                    status.classList.remove('is-selected');
                     const destInput = document.getElementById('ongkirDestinationId');
                     if (destInput) destInput.value = '';
                     const labelInput = document.getElementById('ongkirDestinationLabel');
@@ -1150,7 +1533,8 @@ foreach ($items as $item) {
                     const labelInput = document.getElementById('ongkirDestinationLabel');
                     if (labelInput) labelInput.value = label;
                     idTujuan.dispatchEvent(new Event('input', { bubbles: true }));
-                    status.textContent = 'Lokasi terpilih: ' + label;
+                    status.classList.add('is-selected');
+                    status.textContent = 'Wilayah tujuan dipilih. Ketik ulang di kolom ini jika ingin mengganti.';
                     cekOngkirUntukTujuan(String(id));
                 }
 
@@ -1171,7 +1555,7 @@ foreach ($items as $item) {
                     resetTujuan();
                     tutupSaran();
                     if (keyword.length < 3) {
-                        status.textContent = 'Ketik minimal 3 karakter untuk melihat saran lokasi.';
+                        status.textContent = 'Ketik minimal 3 karakter, lalu pilih wilayah dari daftar saran.';
                         return;
                     }
                     status.textContent = 'Mencari saran lokasi...';
@@ -1261,12 +1645,15 @@ foreach ($items as $item) {
 
     <div id="customModal" class="custom-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="customModalTitle" aria-describedby="customModalMessage" hidden>
         <div class="custom-modal-card">
-            <div class="custom-modal-icon" id="customModalIcon" aria-hidden="true">!</div>
-            <h3 class="custom-modal-title" id="customModalTitle">Pemberitahuan</h3>
+            <div class="custom-modal-head">
+                <div class="custom-modal-icon" id="customModalIcon" aria-hidden="true">!</div>
+                <h3 class="custom-modal-title" id="customModalTitle">Pemberitahuan</h3>
+            </div>
             <p class="custom-modal-message" id="customModalMessage"></p>
+            <div class="custom-modal-detail" id="customModalDetail" hidden></div>
             <div class="custom-modal-actions">
                 <button type="button" class="custom-modal-btn custom-modal-btn-secondary" id="customModalCancel" hidden>Batal</button>
-                <button type="button" class="custom-modal-btn custom-modal-btn-primary" id="customModalConfirm">OK</button>
+                <button type="button" class="custom-modal-btn custom-modal-btn-primary" id="customModalConfirm">Mengerti</button>
             </div>
         </div>
     </div>
@@ -1277,12 +1664,40 @@ foreach ($items as $item) {
             const iconEl = document.getElementById('customModalIcon');
             const titleEl = document.getElementById('customModalTitle');
             const msgEl = document.getElementById('customModalMessage');
+            const detailEl = document.getElementById('customModalDetail');
             const btnCancel = document.getElementById('customModalCancel');
             const btnConfirm = document.getElementById('customModalConfirm');
 
             let onConfirmCb = null;
             let onCloseCb = null;
             let lastFocusedEl = null;
+
+            function renderDetails(details) {
+                if (!detailEl) return;
+                detailEl.replaceChildren();
+                if (!Array.isArray(details) || details.length === 0) {
+                    detailEl.hidden = true;
+                    return;
+                }
+                details.forEach((item) => {
+                    if (!item || !item.label) return;
+                    const row = document.createElement('div');
+                    row.className = 'custom-modal-detail-row';
+
+                    const labelSpan = document.createElement('span');
+                    labelSpan.className = 'custom-modal-detail-label';
+                    labelSpan.textContent = String(item.label);
+
+                    const valueSpan = document.createElement('span');
+                    valueSpan.className = 'custom-modal-detail-value' + (item.isConflict ? ' is-conflict' : '');
+                    valueSpan.textContent = String(item.value || '-');
+
+                    row.appendChild(labelSpan);
+                    row.appendChild(valueSpan);
+                    detailEl.appendChild(row);
+                });
+                detailEl.hidden = detailEl.children.length === 0;
+            }
 
             function closeModal(confirmed) {
                 overlay.classList.remove('is-open');
@@ -1305,13 +1720,18 @@ foreach ($items as $item) {
                 }
             }
 
-            window.showAlertModal = function (title, message, onClose) {
+            window.showAlertModal = function (title, messageOrOptions, onClose) {
                 lastFocusedEl = document.activeElement;
+                const opts = (typeof messageOrOptions === 'object' && messageOrOptions !== null)
+                    ? messageOrOptions
+                    : { message: String(messageOrOptions || '') };
+
                 iconEl.textContent = '!';
                 titleEl.textContent = String(title || 'Pemberitahuan');
-                msgEl.textContent = String(message || '');
+                msgEl.textContent = String(opts.message || '');
+                renderDetails(opts.details);
                 btnCancel.hidden = true;
-                btnConfirm.textContent = 'OK';
+                btnConfirm.textContent = String(opts.confirmText || 'Mengerti');
                 onConfirmCb = null;
                 onCloseCb = typeof onClose === 'function' ? onClose : null;
                 overlay.hidden = false;
@@ -1324,6 +1744,7 @@ foreach ($items as $item) {
                 iconEl.textContent = '?';
                 titleEl.textContent = String(title || 'Konfirmasi');
                 msgEl.textContent = String(message || '');
+                renderDetails([]);
                 btnCancel.hidden = false;
                 btnConfirm.textContent = 'Ya, Hapus';
                 onConfirmCb = typeof onConfirm === 'function' ? onConfirm : null;
