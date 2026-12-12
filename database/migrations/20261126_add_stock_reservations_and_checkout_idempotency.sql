@@ -7,7 +7,7 @@
 --   1. Migrasi schema awal (20261008_initial_schema.sql) telah dijalankan pada database `beautyland`.
 --   2. Migrasi Fase 2 (20261126_add_midtrans_columns.sql) telah dijalankan.
 --
--- Database: beautyland (MySQL 8.0.30, InnoDB, utf8mb4_0900_ai_ci)
+-- Database: beautyland (MySQL 8.0 / MariaDB, InnoDB, utf8mb4_unicode_ci)
 --
 -- Perubahan dalam migrasi ini:
 --   1. Tambah kolom `stok_direservasi` pada tabel `produk`.
@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS `reservasi_stok` (
   `id_produk` INT NOT NULL,
   `jumlah` INT NOT NULL,
   `status_reservasi` ENUM('Aktif', 'Dikonversi', 'Dilepas') NOT NULL DEFAULT 'Aktif',
-  `expires_at` TIMESTAMP NOT NULL,
+  `expires_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id_reservasi`),
@@ -66,4 +66,4 @@ CREATE TABLE IF NOT EXISTS `reservasi_stok` (
   UNIQUE KEY `uq_transaksi_produk` (`id_transaksi`, `id_produk`),
   CONSTRAINT `fk_res_transaksi` FOREIGN KEY (`id_transaksi`) REFERENCES `transaksi` (`id_transaksi`) ON DELETE RESTRICT ON UPDATE CASCADE,
   CONSTRAINT `fk_res_produk` FOREIGN KEY (`id_produk`) REFERENCES `produk` (`id_produk`) ON DELETE RESTRICT ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

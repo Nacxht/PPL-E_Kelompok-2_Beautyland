@@ -37,7 +37,7 @@ CREATE TABLE `booking` (
   `jam_selesai_user` time DEFAULT NULL,
   `tanggal_booking` date DEFAULT NULL,
   `status` varchar(50) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data untuk tabel `booking`
@@ -64,7 +64,7 @@ CREATE TABLE `detail_transaksi` (
   `jumlah` int DEFAULT NULL,
   `harga_satuan` int DEFAULT NULL,
   `subtotal` int DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data untuk tabel `detail_transaksi`
@@ -116,7 +116,7 @@ CREATE TABLE `jadwal` (
   `jam_selesai` time DEFAULT NULL,
   `konsultan` varchar(100) DEFAULT NULL,
   `keterangan` text
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data untuk tabel `jadwal`
@@ -146,7 +146,7 @@ CREATE TABLE `keranjang` (
   `id_pelanggan` int DEFAULT NULL,
   `id_produk` int DEFAULT NULL,
   `jumlah` int DEFAULT '1'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data untuk tabel `keranjang`
@@ -169,7 +169,7 @@ CREATE TABLE `pelanggan` (
   `alamat` text,
   `tanggal_daftar` date DEFAULT NULL,
   `foto` varchar(255) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data untuk tabel `pelanggan`
@@ -193,7 +193,7 @@ CREATE TABLE `pengiriman` (
   `alamat_tujuan` text,
   `status_pengiriman` varchar(50) DEFAULT NULL,
   `tanggal_kirim` date DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data untuk tabel `pengiriman`
@@ -238,7 +238,7 @@ CREATE TABLE `produk` (
   `harga` int DEFAULT NULL,
   `stok` int DEFAULT NULL,
   `gambar` varchar(255) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data untuk tabel `produk`
@@ -267,7 +267,7 @@ CREATE TABLE `transaksi` (
   `status_pembayaran` varchar(50) DEFAULT NULL,
   `kode_pembayaran` varchar(30) DEFAULT NULL,
   `bukti_pembayaran` varchar(255) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data untuk tabel `transaksi`
@@ -322,7 +322,7 @@ CREATE TABLE `users` (
   `email` varchar(100) DEFAULT NULL,
   `password` varchar(255) DEFAULT NULL,
   `role` enum('admin','pelanggan') DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data untuk tabel `users`

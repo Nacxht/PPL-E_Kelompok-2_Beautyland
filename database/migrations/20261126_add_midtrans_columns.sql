@@ -3,7 +3,7 @@
 -- Tanggal: 26 November 2026
 -- Referensi: dokumentasi integrasi Midtrans (Fase 2)
 --
--- Database: beautyland (MySQL 8.0.30, InnoDB, utf8mb4_0900_ai_ci)
+-- Database: beautyland (MySQL 8.0 / MariaDB, InnoDB, utf8mb4_unicode_ci)
 --
 -- Urutan eksekusi:
 --   1. ALTER TABLE — tambah 7 kolom Midtrans + 1 kolom idempotency
