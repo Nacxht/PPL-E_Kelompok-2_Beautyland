@@ -170,6 +170,22 @@ body{
     transform:scale(1.05);
 }
 
+.avatar-inisial{
+    width:100%;
+    height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(135deg,#ff7aa2,#ff4f81);
+    color:#ffffff;
+    font-family:'Playfair Display', serif;
+    font-size:48px;
+    font-weight:700;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    user-select:none;
+}
+
 .avatar-overlay{
     position:absolute;
     inset:0;
@@ -301,13 +317,30 @@ textarea.form-control{
         <div class="profile-photo">
 
             <?php
-            $foto_url = !empty($data['foto'])
+            $punya_foto = !empty($data['foto']);
+            $foto_url = $punya_foto
                 ? BASE_URL . '/assets/gambar/profil/' . htmlspecialchars($data['foto'])
-                : BASE_URL . '/assets/gambar/mawa.webp';
+                : '';
+
+            $nama_user = trim($data['nama'] ?? '');
+            $inisial = '';
+            if ($nama_user !== '') {
+                $ambil_inisial = function ($teks) {
+                    return function_exists('mb_substr')
+                        ? mb_strtoupper(mb_substr($teks, 0, 1))
+                        : strtoupper(substr($teks, 0, 1));
+                };
+                $kata = preg_split('/\s+/', $nama_user);
+                $inisial = $ambil_inisial($kata[0]);
+                if (count($kata) > 1) {
+                    $inisial .= $ambil_inisial($kata[count($kata) - 1]);
+                }
+            }
             ?>
 
             <label for="foto" class="avatar-edit-wrap" title="Ubah Foto Profil">
-                <img id="preview-foto" src="<?= $foto_url; ?>" alt="Foto Profil">
+                <span id="preview-inisial" class="avatar-inisial"<?= $punya_foto ? ' style="display:none;"' : ''; ?>><?= htmlspecialchars($inisial); ?></span>
+                <img id="preview-foto"<?= $punya_foto ? ' src="' . $foto_url . '"' : ''; ?> alt="Foto Profil"<?= $punya_foto ? '' : ' style="display:none;"'; ?>>
                 <span class="avatar-overlay">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
@@ -419,11 +452,25 @@ document.addEventListener('DOMContentLoaded', function () {
     const fotoInput = document.getElementById('foto');
     const btnSubmit = document.getElementById('btn-submit');
     const previewFoto = document.getElementById('preview-foto');
+    const previewInisial = document.getElementById('preview-inisial');
 
+    const punyaFotoAwal = <?= $punya_foto ? 'true' : 'false'; ?>;
     const initialNama = namaInput.value.trim();
     const initialNoHp = noHpInput.value.trim();
     const initialAlamat = alamatInput.value.trim();
-    const initialFotoSrc = previewFoto.src;
+    const initialFotoSrc = punyaFotoAwal ? previewFoto.src : '';
+
+    function tampilkanFoto(src) {
+        previewFoto.src = src;
+        previewFoto.style.display = 'block';
+        previewInisial.style.display = 'none';
+    }
+
+    function tampilkanInisial() {
+        previewFoto.removeAttribute('src');
+        previewFoto.style.display = 'none';
+        previewInisial.style.display = 'flex';
+    }
 
     function cekPerubahan() {
         const berubah = (
@@ -443,11 +490,13 @@ document.addEventListener('DOMContentLoaded', function () {
         if (fotoInput.files && fotoInput.files[0]) {
             const reader = new FileReader();
             reader.onload = function (e) {
-                previewFoto.src = e.target.result;
+                tampilkanFoto(e.target.result);
             };
             reader.readAsDataURL(fotoInput.files[0]);
+        } else if (punyaFotoAwal) {
+            tampilkanFoto(initialFotoSrc);
         } else {
-            previewFoto.src = initialFotoSrc;
+            tampilkanInisial();
         }
         cekPerubahan();
     });
