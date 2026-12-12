@@ -12,22 +12,22 @@ require_once __DIR__ . '/../includes/produk_terlaris.php';
 // 1. Statistik Global
 
 $q_penjualan = mysqli_query($conn, "
-    SELECT SUM(total_harga) as total 
-    FROM transaksi 
+    SELECT SUM(total_harga) as total
+    FROM transaksi
     WHERE status_pembayaran = 'Lunas'
 ");
 
 $total_penjualan = mysqli_fetch_assoc($q_penjualan)['total'] ?? 0;
 
 $q_pesanan = mysqli_query($conn, "
-    SELECT COUNT(*) as total 
+    SELECT COUNT(*) as total
     FROM transaksi
 ");
 
 $total_pesanan = mysqli_fetch_assoc($q_pesanan)['total'];
 
 $q_pelanggan = mysqli_query($conn, "
-    SELECT COUNT(*) as total 
+    SELECT COUNT(*) as total
     FROM pelanggan
 ");
 
@@ -36,9 +36,9 @@ $total_pelanggan = mysqli_fetch_assoc($q_pelanggan)['total'];
 // 2. Pesanan Terbaru
 
 $q_pesanan_baru = mysqli_query($conn, "
-    SELECT t.*, p.nama 
+    SELECT t.*, p.nama
     FROM transaksi t
-    JOIN pelanggan p 
+    JOIN pelanggan p
     ON t.id_pelanggan = p.id_pelanggan
     ORDER BY t.tgl_transaksi DESC
     LIMIT 4
@@ -47,7 +47,7 @@ $q_pesanan_baru = mysqli_query($conn, "
 // 3. Stok Menipis
 
 $q_stok = mysqli_query($conn, "
-    SELECT * 
+    SELECT *
     FROM produk
     WHERE stok <= 5
     ORDER BY stok ASC
@@ -385,7 +385,7 @@ body{
         <div class="content-card">
             <div class="card-header">
                 <h3>Pesanan Terbaru</h3>
-                <a href="<?= BASE_URL ?>/admin/pesanan.php">Lihat semua →</a>
+                <a href="<?= BASE_URL ?>/admin/pesanan.php">Lihat semua</a>
             </div>
 
             <?php if(mysqli_num_rows($q_pesanan_baru) > 0): ?>
@@ -414,7 +414,7 @@ body{
 
             <div class="card-header">
                 <h3>Stok Menipis</h3>
-                <a href="<?= BASE_URL ?>/admin/produk.php">Kelola &rarr;</a>
+                <a href="<?= BASE_URL ?>/admin/produk.php">Kelola</a>
             </div>
 
             <?php if($ada_stok_menipis): ?>
@@ -449,7 +449,7 @@ body{
     <div class="content-card bestseller-card">
         <div class="card-header">
             <h3>5 Produk Terlaris</h3>
-            <a href="<?= BASE_URL ?>/admin/laporan.php#print-produk-terlaris">Lihat di laporan &rarr;</a>
+            <a href="<?= BASE_URL ?>/admin/laporan.php#print-produk-terlaris">Lihat di laporan</a>
         </div>
 
         <?php if (count($top_produk) > 0): ?>

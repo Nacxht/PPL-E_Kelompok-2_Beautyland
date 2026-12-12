@@ -9,17 +9,44 @@ if (!isset($_SESSION['user']) || $_SESSION['role'] !== 'admin') {
 require_once __DIR__ . '/../includes/conn.php';
 require_once __DIR__ . '/../includes/produk_terlaris.php';
 
-$limit = 6;
+$min_per_page = 5;
+$max_per_page = 100;
+$default_per_page = 10;
+$per_page_options = [5, 10, 25, 50, 100];
+
+function resolvePerPage(string $key, int $min, int $max, int $default): int
+{
+    $raw = isset($_GET[$key]) ? (int)$_GET[$key] : $default;
+    return max($min, min($max, $raw));
+}
+
+function buildPerPageOptions(int $current, array $baseOptions): array
+{
+    if (!in_array($current, $baseOptions, true)) {
+        $baseOptions[] = $current;
+        sort($baseOptions);
+    }
+    return $baseOptions;
+}
+
+$per_page_keu = resolvePerPage('per_page_keu', $min_per_page, $max_per_page, $default_per_page);
+$per_page_trx = resolvePerPage('per_page_trx', $min_per_page, $max_per_page, $default_per_page);
+$per_page_prd = resolvePerPage('per_page_prd', $min_per_page, $max_per_page, $default_per_page);
+
 $page_keu = max(1, (int)($_GET['page_keu'] ?? 1));
 $page_trx = max(1, (int)($_GET['page_trx'] ?? 1));
 $page_prd = max(1, (int)($_GET['page_prd'] ?? 1));
 
 function buildLaporanUrl(array $overrides): string
 {
+    global $page_keu, $page_trx, $page_prd, $per_page_keu, $per_page_trx, $per_page_prd;
     $params = [
-        'page_keu' => (int)($_GET['page_keu'] ?? 1),
-        'page_trx' => (int)($_GET['page_trx'] ?? 1),
-        'page_prd' => (int)($_GET['page_prd'] ?? 1),
+        'page_keu' => $page_keu,
+        'page_trx' => $page_trx,
+        'page_prd' => $page_prd,
+        'per_page_keu' => $per_page_keu,
+        'per_page_trx' => $per_page_trx,
+        'per_page_prd' => $per_page_prd,
     ];
     foreach ($overrides as $k => $v) {
         $params[$k] = (int)$v;
@@ -27,21 +54,87 @@ function buildLaporanUrl(array $overrides): string
     return 'laporan.php?' . http_build_query($params);
 }
 
-function renderPagination(int $currentPage, int $totalPages, string $paramKey, string $anchor): void
-{
-    if ($totalPages <= 1) {
-        return;
+function renderPaginationBar(
+    int $currentPage,
+    int $totalPages,
+    int $totalRows,
+    int $perPage,
+    int $offset,
+    string $pageParam,
+    string $perPageParam,
+    string $itemLabel,
+    string $anchor,
+    array $baseOptions,
+    int $minPerPage,
+    int $maxPerPage
+): void {
+    global $page_keu, $page_trx, $page_prd, $per_page_keu, $per_page_trx, $per_page_prd;
+    $startItem = $totalRows > 0 ? $offset + 1 : 0;
+    $endItem = $totalRows > 0 ? min($offset + $perPage, $totalRows) : 0;
+    $options = buildPerPageOptions($perPage, $baseOptions);
+
+    $hiddenParams = [
+        'page_keu' => $page_keu,
+        'page_trx' => $page_trx,
+        'page_prd' => $page_prd,
+        'per_page_keu' => $per_page_keu,
+        'per_page_trx' => $per_page_trx,
+        'per_page_prd' => $per_page_prd,
+    ];
+    $hiddenParams[$pageParam] = 1;
+    unset($hiddenParams[$perPageParam]);
+
+    echo '<div class="pagination-bar">';
+    echo '<div class="pagination-left">';
+    echo '<span>Menampilkan <strong>' . $startItem . '–' . $endItem . '</strong> dari <strong>' . $totalRows . '</strong> ' . htmlspecialchars($itemLabel, ENT_QUOTES, 'UTF-8') . '</span>';
+    echo '<form method="GET" action="laporan.php#' . htmlspecialchars($anchor, ENT_QUOTES, 'UTF-8') . '" class="per-page-form">';
+    foreach ($hiddenParams as $k => $v) {
+        echo '<input type="hidden" name="' . htmlspecialchars($k, ENT_QUOTES, 'UTF-8') . '" value="' . (int)$v . '">';
     }
-    echo '<div class="pagination">';
-    if ($currentPage > 1) {
-        echo '<a class="page-link" href="' . htmlspecialchars(buildLaporanUrl([$paramKey => $currentPage - 1]) . '#' . $anchor, ENT_QUOTES, 'UTF-8') . '">&laquo; Sebelumnya</a>';
+    echo '<label for="' . htmlspecialchars($perPageParam, ENT_QUOTES, 'UTF-8') . '">Tampilkan</label>';
+    echo '<select id="' . htmlspecialchars($perPageParam, ENT_QUOTES, 'UTF-8') . '" name="' . htmlspecialchars($perPageParam, ENT_QUOTES, 'UTF-8') . '" class="per-page-select" onchange="this.form.submit()">';
+    foreach ($options as $opt) {
+        $selected = $perPage === $opt ? ' selected' : '';
+        echo '<option value="' . $opt . '"' . $selected . '>' . $opt . '</option>';
     }
-    for ($i = 1; $i <= $totalPages; $i++) {
-        $active = $i === $currentPage ? ' active' : '';
-        echo '<a class="page-link' . $active . '" href="' . htmlspecialchars(buildLaporanUrl([$paramKey => $i]) . '#' . $anchor, ENT_QUOTES, 'UTF-8') . '">' . $i . '</a>';
-    }
-    if ($currentPage < $totalPages) {
-        echo '<a class="page-link" href="' . htmlspecialchars(buildLaporanUrl([$paramKey => $currentPage + 1]) . '#' . $anchor, ENT_QUOTES, 'UTF-8') . '">Berikutnya &raquo;</a>';
+    echo '</select>';
+    echo '<span>per halaman (min ' . $minPerPage . ', maks ' . $maxPerPage . ')</span>';
+    echo '</form>';
+    echo '</div>';
+
+    if ($totalPages > 1) {
+        echo '<div class="pagination">';
+        if ($currentPage > 1) {
+            echo '<a class="page-link" href="' . htmlspecialchars(buildLaporanUrl([$pageParam => $currentPage - 1]) . '#' . $anchor, ENT_QUOTES, 'UTF-8') . '">&laquo; Sebelumnya</a>';
+        }
+
+        $window = 2;
+        $startPage = max(1, $currentPage - $window);
+        $endPage = min($totalPages, $currentPage + $window);
+
+        if ($startPage > 1) {
+            echo '<a class="page-link" href="' . htmlspecialchars(buildLaporanUrl([$pageParam => 1]) . '#' . $anchor, ENT_QUOTES, 'UTF-8') . '">1</a>';
+            if ($startPage > 2) {
+                echo '<span class="page-ellipsis">...</span>';
+            }
+        }
+
+        for ($i = $startPage; $i <= $endPage; $i++) {
+            $active = $i === $currentPage ? ' active' : '';
+            echo '<a class="page-link' . $active . '" href="' . htmlspecialchars(buildLaporanUrl([$pageParam => $i]) . '#' . $anchor, ENT_QUOTES, 'UTF-8') . '">' . $i . '</a>';
+        }
+
+        if ($endPage < $totalPages) {
+            if ($endPage < $totalPages - 1) {
+                echo '<span class="page-ellipsis">...</span>';
+            }
+            echo '<a class="page-link" href="' . htmlspecialchars(buildLaporanUrl([$pageParam => $totalPages]) . '#' . $anchor, ENT_QUOTES, 'UTF-8') . '">' . $totalPages . '</a>';
+        }
+
+        if ($currentPage < $totalPages) {
+            echo '<a class="page-link" href="' . htmlspecialchars(buildLaporanUrl([$pageParam => $currentPage + 1]) . '#' . $anchor, ENT_QUOTES, 'UTF-8') . '">Berikutnya &raquo;</a>';
+        }
+        echo '</div>';
     }
     echo '</div>';
 }
@@ -58,39 +151,42 @@ $pendapatan = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COALESCE(SUM(total_
 // LAPORAN KEUANGAN (Lunas)
 // ==========================
 $total_keu_row = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as total FROM transaksi WHERE status_pembayaran='Lunas'"));
-$total_pages_keu = max(1, (int)ceil(((int)$total_keu_row['total']) / $limit));
+$total_rows_keu = (int)($total_keu_row['total'] ?? 0);
+$total_pages_keu = max(1, (int)ceil($total_rows_keu / $per_page_keu));
 $page_keu = min($page_keu, $total_pages_keu);
-$offset_keu = ($page_keu - 1) * $limit;
+$offset_keu = ($page_keu - 1) * $per_page_keu;
 
 $laporan_keuangan = mysqli_query($conn, "
     SELECT kode_pembayaran, total_harga, tgl_transaksi
     FROM transaksi
     WHERE status_pembayaran='Lunas'
     ORDER BY tgl_transaksi DESC
-    LIMIT $limit OFFSET $offset_keu
+    LIMIT $per_page_keu OFFSET $offset_keu
 ");
 
 // ==========================
 // DATA TRANSAKSI
 // ==========================
-$total_pages_trx = max(1, (int)ceil(((int)$transaksi['total_transaksi']) / $limit));
+$total_rows_trx = (int)($transaksi['total_transaksi'] ?? 0);
+$total_pages_trx = max(1, (int)ceil($total_rows_trx / $per_page_trx));
 $page_trx = min($page_trx, $total_pages_trx);
-$offset_trx = ($page_trx - 1) * $limit;
+$offset_trx = ($page_trx - 1) * $per_page_trx;
 
 $data_transaksi = mysqli_query($conn, "
     SELECT t.*, p.nama
     FROM transaksi t
     JOIN pelanggan p ON t.id_pelanggan = p.id_pelanggan
     ORDER BY t.id_transaksi DESC
-    LIMIT $limit OFFSET $offset_trx
+    LIMIT $per_page_trx OFFSET $offset_trx
 ");
 
 // ==========================
 // LAPORAN PRODUK
 // ==========================
-$total_pages_prd = max(1, (int)ceil(((int)$produk['total_produk']) / $limit));
+$total_rows_prd = (int)($produk['total_produk'] ?? 0);
+$total_pages_prd = max(1, (int)ceil($total_rows_prd / $per_page_prd));
 $page_prd = min($page_prd, $total_pages_prd);
-$offset_prd = ($page_prd - 1) * $limit;
+$offset_prd = ($page_prd - 1) * $per_page_prd;
 
 $produk_terlaris = mysqli_query($conn, "
     SELECT
@@ -103,7 +199,7 @@ $produk_terlaris = mysqli_query($conn, "
     LEFT JOIN transaksi t ON dt.id_transaksi = t.id_transaksi
     GROUP BY pr.id_produk
     ORDER BY total_terjual DESC
-    LIMIT $limit OFFSET $offset_prd
+    LIMIT $per_page_prd OFFSET $offset_prd
 ");
 
 $grand_total = (int)($pendapatan['total_pendapatan'] ?? 0);
@@ -128,7 +224,7 @@ $top_5_produk = get_produk_terlaris($conn, 5);
 <style>
 body{
     font-family:'DM Sans',sans-serif;
-    background:#fbf6f8;
+    background-color:#fbf6f8;
     display:flex;
     margin: 0;
 }
@@ -141,26 +237,27 @@ body{
     box-sizing: border-box;
 }
 
-.header-container {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid #f0dde5;
-    padding-bottom: 20px;
-    margin-bottom: 10px;
+.topbar-modern{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+    gap:20px;
+    flex-wrap:wrap;
 }
 
-.header h1{
+.header-text h1{
     font-family:'Playfair Display',serif;
-    font-size:30px;
+    font-size:28px;
     color:#1a0a12;
-    margin: 0;
+    margin-bottom:6px;
+    margin-top: 0;
 }
 
-.header p{
+.header-text p{
     color:#8a6070;
-    margin-top:5px;
-    margin-bottom: 0;
+    font-size:14px;
+    margin:0;
 }
 
 .section-header {
@@ -168,6 +265,8 @@ body{
     justify-content: space-between;
     align-items: center;
     margin-bottom: 20px;
+    gap: 12px;
+    flex-wrap: wrap;
 }
 
 .btn-print-sub {
@@ -194,21 +293,23 @@ body{
     display:grid;
     grid-template-columns:repeat(4,1fr);
     gap:20px;
-    margin-top:30px;
+    margin-bottom:25px;
 }
 
 .stat-card{
-    background:white;
+    background:#ffffff;
     border-radius:20px;
-    padding:25px;
-    box-shadow:0 4px 15px rgba(0,0,0,0.03);
+    padding:24px;
+    box-shadow:0 4px 15px rgba(0,0,0,0.02);
+    border:1px solid rgba(240,221,229,0.4);
 }
 
 .stat-card h3{
-    font-size:14px;
+    font-size:13px;
     color:#8a6070;
     margin-bottom:10px;
     margin-top: 0;
+    font-weight:600;
 }
 
 .stat-card h1{
@@ -218,16 +319,18 @@ body{
 }
 
 .card-box{
-    background:white;
+    background:#ffffff;
     border-radius:20px;
     padding:30px;
-    margin-top:30px;
-    box-shadow:0 4px 15px rgba(0,0,0,0.03);
+    margin-top:25px;
+    box-shadow:0 4px 15px rgba(0,0,0,0.02);
+    border:1px solid rgba(240,221,229,0.4);
     page-break-inside: avoid;
 }
 
 .section-title{
-    font-size:22px;
+    font-family:'Playfair Display',serif;
+    font-size:18px;
     font-weight:700;
     color:#1a0a12;
     margin: 0;
@@ -239,18 +342,25 @@ table{
 }
 
 th{
-    padding:15px 10px;
     text-align:left;
+    padding:15px 10px;
+    color:#a08892;
     font-size:12px;
-    color:#999;
     text-transform:uppercase;
+    letter-spacing:0.5px;
     border-bottom:2px solid #f0f0f0;
 }
 
 td{
-    padding:16px 10px;
+    padding:15px 10px;
     border-bottom:1px solid #f5f5f5;
     font-size:14px;
+    color:#444;
+    vertical-align:middle;
+}
+
+tbody tr:hover{
+    background-color:#fcfcfc;
 }
 
 .badge{
@@ -258,19 +368,68 @@ td{
     border-radius:8px;
     font-size:12px;
     font-weight:600;
+    display:inline-block;
 }
 
 .lunas{ background:#eaffea; color:#2ecc71; }
-.menunggu{ background:#fff4e5; color:#f39c12; }
+.menunggu{ background:#fff5e6; color:#f39c12; }
 .batal{ background:#fef2f2; color:#ef4444; }
 .refund{ background:#e0f2fe; color:#0284c7; }
+
+.pagination-bar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:16px;
+    margin-top:24px;
+    padding-top:18px;
+    border-top:1px solid #f5e9ee;
+    flex-wrap:wrap;
+}
+
+.pagination-left{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    flex-wrap:wrap;
+    font-size:13px;
+    color:#8a6070;
+}
+
+.per-page-form{
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+
+.per-page-select{
+    appearance:none;
+    -webkit-appearance:none;
+    background-color:#fdf7f9;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238a6070' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right 10px center;
+    background-size:13px;
+    border:1px solid #f0dde5;
+    border-radius:8px;
+    padding:6px 28px 6px 10px;
+    font-size:13px;
+    font-weight:600;
+    font-family:'DM Sans',sans-serif;
+    color:#1a0a12;
+    cursor:pointer;
+    outline:none;
+}
+
+.per-page-select:focus{
+    border-color:#ff4f81;
+}
 
 .pagination {
     display: flex;
     justify-content: flex-end;
     align-items: center;
     gap: 6px;
-    margin-top: 18px;
     flex-wrap: wrap;
 }
 
@@ -297,9 +456,22 @@ td{
     border-color: #ff4f81;
 }
 
+.page-ellipsis {
+    padding: 7px 6px;
+    color: #8a6070;
+    font-size: 13px;
+}
+
+@media (max-width: 1024px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
 @media print {
     .sidebar,
     .btn-print-sub,
+    .pagination-bar,
     .pagination {
         display: none !important;
     }
@@ -319,9 +491,10 @@ td{
 
     .card-box {
         box-shadow: none !important;
+        border: none !important;
         padding: 20px 0 !important;
         margin-top: 20px !important;
-        border-bottom: 1px dashed #ccc;
+        border-bottom: 1px dashed #ccc !important;
     }
 
     .stat-card {
@@ -329,8 +502,9 @@ td{
         box-shadow: none !important;
     }
 
-    .header-container {
+    .topbar-modern {
         border-bottom: 3px double #1a0a12 !important;
+        padding-bottom: 15px !important;
     }
 }
 </style>
@@ -342,8 +516,8 @@ td{
 
 <div class="main">
 
-    <div class="header-container">
-        <div class="header">
+    <div class="topbar-modern">
+        <div class="header-text">
             <h1>Laporan Admin</h1>
             <p>Data penjualan Beautyland</p>
         </div>
@@ -407,7 +581,7 @@ td{
                 </tr>
             </tfoot>
         </table>
-        <?php renderPagination($page_keu, $total_pages_keu, 'page_keu', 'print-keuangan'); ?>
+        <?php renderPaginationBar($page_keu, $total_pages_keu, $total_rows_keu, $per_page_keu, $offset_keu, 'page_keu', 'per_page_keu', 'data keuangan', 'print-keuangan', $per_page_options, $min_per_page, $max_per_page); ?>
     </div>
 
     <!-- LAPORAN TRANSAKSI -->
@@ -451,7 +625,7 @@ td{
             <?php endwhile; ?>
             </tbody>
         </table>
-        <?php renderPagination($page_trx, $total_pages_trx, 'page_trx', 'print-transaksi'); ?>
+        <?php renderPaginationBar($page_trx, $total_pages_trx, $total_rows_trx, $per_page_trx, $offset_trx, 'page_trx', 'per_page_trx', 'transaksi', 'print-transaksi', $per_page_options, $min_per_page, $max_per_page); ?>
     </div>
 
     <!-- 5 PRODUK TERLARIS -->
@@ -522,7 +696,7 @@ td{
             <?php endwhile; ?>
             </tbody>
         </table>
-        <?php renderPagination($page_prd, $total_pages_prd, 'page_prd', 'print-produk'); ?>
+        <?php renderPaginationBar($page_prd, $total_pages_prd, $total_rows_prd, $per_page_prd, $offset_prd, 'page_prd', 'per_page_prd', 'produk', 'print-produk', $per_page_options, $min_per_page, $max_per_page); ?>
     </div>
 
 </div>
