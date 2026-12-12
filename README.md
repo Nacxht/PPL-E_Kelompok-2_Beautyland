@@ -1,8 +1,6 @@
 ## Deskripsi Aplikasi
 Sistem Penjualan Produk BeautyLand merupakan aplikasi berbasis web yang digunakan untuk membantu proses penjualan produk kecantikan secara lebih terstruktur. 
 
-## Cara Menjalankan
-
 ## Daftar Anggota Beserta Perannya
 
 | Peran | Penanggung Jawab | Dibantu Oleh |
