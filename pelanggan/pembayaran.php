@@ -71,189 +71,283 @@ $clientKey = \Midtrans\Config::$clientKey;
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pembayaran Midtrans - Beautyland</title>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/global.css">
+    <title>Konfirmasi Pembayaran — Beautyland</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/global.css?v=<?= @filemtime(__DIR__ . '/../assets/css/global.css') ?: '1' ?>">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/sidebar.css?v=<?= @filemtime(__DIR__ . '/../assets/css/sidebar.css') ?: '1' ?>">
     <script src="<?= $snapJsUrl ?>" data-client-key="<?= htmlspecialchars($clientKey) ?>"></script>
     <style>
-        body {
-            font-family: 'DM Sans', sans-serif;
-            background: #fbf6f8;
-            padding: 40px 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
+        @media (min-width: 961px) {
+            .main {
+                padding: 18px 24px 22px;
+            }
+            .topbar-modern {
+                margin-bottom: 16px;
+                padding-bottom: 12px;
+            }
+        }
+        .pay-wrapper {
+            width: 100%;
         }
         .card {
-            max-width: 480px;
             width: 100%;
-            background: white;
-            padding: 35px 30px;
-            border-radius: 24px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-            border: 1px solid rgba(240, 221, 229, 0.6);
-            text-align: center;
+            padding: 20px 24px;
+            border-radius: 18px;
         }
-        .header-badge {
-            display: inline-block;
-            background: #fff0f5;
-            color: #ff4f81;
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 13px;
-            font-weight: 600;
-            margin-bottom: 12px;
+        .pay-columns {
+            display: grid;
+            grid-template-columns: minmax(290px, 0.92fr) minmax(360px, 1.28fr);
+            gap: 28px;
+            align-items: start;
         }
-        h2 {
-            font-family: 'Playfair Display', serif;
-            color: #1a0a12;
-            font-size: 24px;
-            margin-bottom: 8px;
+        .pay-col-summary,
+        .pay-col-embed {
+            min-width: 0;
         }
-        .subtitle {
-            color: #8a6070;
+        .pay-col-summary {
+            position: sticky;
+            top: 88px;
+        }
+        .pay-col-embed {
+            border-left: 1px solid var(--divider-line);
+            padding-left: 28px;
+        }
+        .section-title {
+            font-family: var(--font-body);
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            margin: 0 0 10px 0;
+        }
+        .pay-summary {
+            margin-bottom: 0;
+        }
+        .pay-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            padding: 10px 0;
             font-size: 14px;
-            margin-bottom: 24px;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--divider-line);
         }
-        .total-box {
-            background: #faf7f8;
-            border: 1px dashed #f0dde5;
-            border-radius: 16px;
-            padding: 20px;
-            margin-bottom: 24px;
+        .pay-row:first-child {
+            padding-top: 2px;
+        }
+        .pay-row strong {
+            color: var(--text-main);
+            font-weight: 600;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+        .pay-total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 15px 18px;
+            margin-top: 16px;
         }
         .total-label {
-            font-size: 13px;
-            color: #8a6070;
-            margin-bottom: 6px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-main);
         }
         .total-amount {
-            font-size: 32px;
+            font-size: clamp(20px, 2.5vw, 24px);
             font-weight: 700;
-            color: #ff4f81;
-            margin-bottom: 10px;
-        }
-        .order-code {
-            font-size: 13px;
-            color: #666;
-            background: white;
-            padding: 6px 12px;
-            border-radius: 8px;
-            display: inline-block;
-            border: 1px solid #eee;
+            color: var(--brand-primary);
+            font-variant-numeric: tabular-nums;
         }
         .methods-info {
-            background: #fff9fa;
-            border-left: 4px solid #ff4f81;
-            padding: 12px 14px;
-            border-radius: 0 10px 10px 0;
-            text-align: left;
-            margin-bottom: 24px;
+            background: var(--surface-soft);
+            border: 1px solid var(--divider-line);
+            padding: 14px 16px;
+            border-radius: 12px;
+            margin-top: 16px;
+            margin-bottom: 14px;
             font-size: 13px;
-            color: #555;
-            line-height: 1.5;
+            color: var(--text-secondary);
+            line-height: 1.55;
+        }
+        .methods-info strong {
+            color: var(--text-main);
+            display: block;
+            margin-bottom: 3px;
+        }
+        .snap-embed-box {
+            width: 100%;
+            height: clamp(560px, calc(100vh - 210px), 680px);
+            height: clamp(560px, calc(100dvh - 210px), 680px);
+            min-height: 560px;
+            border-radius: 14px;
+            border: 1px solid var(--divider-line);
+            background: var(--surface-pure);
+            overflow: hidden;
+        }
+        .snap-embed-box > iframe {
+            width: 100% !important;
+            height: 100% !important;
+            min-height: 560px;
+            border: 0;
+            display: block;
+        }
+        .snap-loading {
+            background: var(--surface-soft);
+            border: 1px dashed var(--border-subtle);
+            border-radius: 14px;
+            padding: 44px 20px;
+            text-align: center;
+            font-size: 13.5px;
+            color: var(--text-muted);
+            line-height: 1.55;
         }
         .btn-pay {
             width: 100%;
-            background: #ff4f81;
-            color: white;
-            padding: 15px;
-            border: none;
-            border-radius: 14px;
-            font-size: 16px;
+            padding: 14px 20px;
+            border-radius: 999px;
+            font-size: 15px;
             font-weight: 600;
             cursor: pointer;
-            transition: 0.2s;
-            box-shadow: 0 6px 18px rgba(255, 79, 129, 0.28);
-        }
-        .btn-pay:hover {
-            background: #e63e6f;
-            transform: translateY(-1px);
-        }
-        .btn-pay:disabled {
-            background: #f0a8be;
-            cursor: not-allowed;
-            box-shadow: none;
-            transform: none;
+            margin-top: 12px;
         }
         .btn-cancel {
             width: 100%;
             background: transparent;
-            color: #a08892;
-            padding: 12px;
-            border: 1px solid #eedde4;
-            border-radius: 14px;
-            font-size: 14px;
-            margin-top: 10px;
+            color: var(--text-muted);
+            padding: 11px 16px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 999px;
+            font-family: var(--font-body);
+            font-size: 13.5px;
+            font-weight: 600;
             cursor: pointer;
-            transition: 0.2s;
+            transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
         }
         .btn-cancel:hover {
-            background: #fff0f5;
-            color: #ff4f81;
-            border-color: #ffccd9;
+            background: var(--danger-soft-bg);
+            color: var(--danger-soft-text);
+            border-color: rgba(220, 38, 38, 0.22);
         }
         .alert-box {
             display: none;
-            padding: 12px;
-            border-radius: 10px;
+            padding: 12px 14px;
+            border-radius: 12px;
             font-size: 13px;
-            margin-bottom: 15px;
+            margin-bottom: 14px;
             text-align: left;
+            line-height: 1.45;
         }
         .alert-error {
-            background: #fde8e8;
-            color: #9b1c1c;
-            border: 1px solid #f8b4b4;
+            background: var(--danger-soft-bg);
+            color: var(--danger-soft-text);
+            border: 1px solid rgba(220, 38, 38, 0.22);
         }
         .alert-info {
-            background: #e1effe;
-            color: #1e429f;
-            border: 1px solid #b3c5ff;
+            background: var(--ocean-soft-bg);
+            color: var(--ocean-soft-text);
+            border: 1px solid rgba(11, 58, 83, 0.2);
+        }
+        @media (max-width: 960px) {
+            .pay-columns {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+            .pay-col-summary {
+                position: static;
+            }
+            .pay-col-embed {
+                border-left: none;
+                padding-left: 0;
+                border-top: 1px solid var(--divider-line);
+                padding-top: 22px;
+            }
+            .snap-embed-box {
+                height: clamp(560px, 78vh, 700px);
+                min-height: 560px;
+            }
+            .snap-embed-box > iframe {
+                min-height: 560px;
+            }
         }
     </style>
 </head>
 <body>
 
-<div class="card">
-    <div class="header-badge">Midtrans Sandbox</div>
-    <h2>Konfirmasi Pembayaran</h2>
-    <p class="subtitle">Selesaikan pesanan Anda dengan sistem pembayaran instan & aman</p>
+<?php require_once __DIR__ . '/../includes/sidebar_user.php'; ?>
 
-    <div id="alertBox" class="alert-box"></div>
+<div class="main">
+  <div class="topbar-modern">
+    <div class="header-text">
+      <h1>Konfirmasi Pembayaran</h1>
+      <p>Pilih metode dan selesaikan pembayaran pesanan Anda dengan aman melalui Midtrans</p>
+    </div>
+  </div>
 
-    <div class="total-box">
-        <div class="total-label">Total Pembayaran</div>
-        <div class="total-amount">Rp <?= number_format($total_harga, 0, ',', '.') ?></div>
-        <?php if (is_array($ongkir_info) && $total_produk_display !== null): ?>
-            <div style="font-size:12px; color:#8a6070; margin-bottom:10px; line-height:1.6;">
-                Produk: <b>Rp <?= number_format($total_produk_display, 0, ',', '.') ?></b>
-                &bull;
-                Ongkir (<?= htmlspecialchars(strtoupper((string)($ongkir_info['kurir'] ?? '')) . ' ' . (string)($ongkir_info['service'] ?? '')) ?>):
-                <b>Rp <?= number_format((int)($ongkir_info['harga'] ?? 0), 0, ',', '.') ?></b>
+  <div class="pay-wrapper">
+    <div class="card">
+      <div class="pay-columns">
+        <div class="pay-col-summary">
+          <div class="section-title">Rincian Tagihan</div>
+          <div class="pay-summary">
+            <div class="pay-row">
+              <span>Kode Pembayaran</span>
+              <strong><?= htmlspecialchars($kode_pembayaran) ?></strong>
             </div>
-        <?php endif; ?>
-        <div class="order-code">Kode: <strong><?= htmlspecialchars($kode_pembayaran) ?></strong></div>
+
+            <?php if (is_array($ongkir_info) && $total_produk_display !== null): ?>
+              <div class="pay-row">
+                <span>Subtotal Produk</span>
+                <strong>Rp <?= number_format($total_produk_display, 0, ',', '.') ?></strong>
+              </div>
+              <div class="pay-row">
+                <span>Ongkir (<?= htmlspecialchars(strtoupper((string)($ongkir_info['kurir'] ?? '')) . ' ' . (string)($ongkir_info['service'] ?? '')) ?>)</span>
+                <strong>Rp <?= number_format((int)($ongkir_info['harga'] ?? 0), 0, ',', '.') ?></strong>
+              </div>
+            <?php endif; ?>
+
+            <div class="pay-total-row">
+              <span class="total-label">Total Pembayaran</span>
+              <span class="total-amount">Rp <?= number_format($total_harga, 0, ',', '.') ?></span>
+            </div>
+          </div>
+
+          <div class="methods-info">
+            <strong>Metode Pembayaran Tersedia</strong>
+            QRIS, Virtual Account (BCA, BNI, BRI, Mandiri), GoPay, ShopeePay, dan Kartu Kredit/Debit.
+          </div>
+
+          <form action="proses_pembayaran.php" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan transaksi ini? Stok yang direservasi akan dilepaskan.');">
+            <input type="hidden" name="id_transaksi" value="<?= $id_transaksi ?>">
+            <input type="hidden" name="action" value="cancel">
+            <input type="hidden" name="redirect_to" value="pesanan_user.php?status=cancelled">
+            <button type="submit" class="btn-cancel">Batalkan Pesanan</button>
+          </form>
+        </div>
+
+        <div class="pay-col-embed">
+          <div class="section-title">Pilih Metode Pembayaran</div>
+          <div id="alertBox" class="alert-box"></div>
+
+          <div id="snapLoadingState" class="snap-loading">
+            Menyiapkan formulir pembayaran Midtrans...
+          </div>
+
+          <div id="snap-container" class="snap-embed-box" hidden></div>
+
+          <button id="btnPay" class="btn-pay" onclick="triggerPayment()" hidden>
+            Muat Ulang Pembayaran
+          </button>
+        </div>
+      </div>
     </div>
-
-    <div class="methods-info">
-        <strong>Metode Pembayaran Tersedia:</strong><br>
-        QRIS, Virtual Account (BCA, BNI, BRI, Mandiri), GoPay, ShopeePay, dan Kartu Kredit/Debit.
-    </div>
-
-    <button id="btnPay" class="btn-pay" onclick="triggerPayment()">
-        Bayar Sekarang
-    </button>
-
-    <form action="proses_pembayaran.php" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan transaksi ini? Stok yang direservasi akan dilepaskan.');">
-        <input type="hidden" name="id_transaksi" value="<?= $id_transaksi ?>">
-        <input type="hidden" name="action" value="cancel">
-        <input type="hidden" name="redirect_to" value="pesanan_user.php?status=cancelled">
-        <button type="submit" class="btn-cancel">Batalkan Pesanan</button>
-    </form>
+  </div>
 </div>
 
 <script>
@@ -267,21 +361,43 @@ function showAlert(message, type = 'error') {
     box.style.display = 'block';
 }
 
+function hideAlert() {
+    const box = document.getElementById('alertBox');
+    if (box) {
+        box.style.display = 'none';
+        box.innerText = '';
+    }
+}
+
 function handleSnapCallback(result, status) {
     const orderId = (result && result.order_id) ? result.order_id : '';
     window.location.href = 'pesanan_user.php?status=' + encodeURIComponent(status) + '&order_id=' + encodeURIComponent(orderId);
 }
 
-function payWithToken(token) {
-    if (!window.snap || typeof window.snap.pay !== 'function') {
-        showAlert('Midtrans Snap SDK gagal dimuat. Periksa koneksi internet Anda lalu refresh halaman.');
-        const btn = document.getElementById('btnPay');
+function showRetryButton(label) {
+    const btn = document.getElementById('btnPay');
+    if (btn) {
+        btn.hidden = false;
         btn.disabled = false;
-        btn.innerText = 'Bayar Sekarang';
+        btn.innerText = label;
+    }
+}
+
+function payWithToken(token) {
+    const loadingEl = document.getElementById('snapLoadingState');
+    const container = document.getElementById('snap-container');
+    const btn = document.getElementById('btnPay');
+
+    if (!window.snap || (typeof window.snap.embed !== 'function' && typeof window.snap.pay !== 'function')) {
+        if (loadingEl) loadingEl.hidden = true;
+        if (container) container.hidden = true;
+        showAlert('Midtrans Snap SDK gagal dimuat. Periksa koneksi internet Anda lalu coba muat ulang.');
+        showRetryButton('Muat Ulang Pembayaran');
         return;
     }
 
-    window.snap.pay(token, {
+    const callbacks = {
+        language: 'id',
         onSuccess: function(result) {
             handleSnapCallback(result, 'success');
         },
@@ -289,24 +405,43 @@ function payWithToken(token) {
             handleSnapCallback(result, 'pending');
         },
         onError: function(result) {
+            if (loadingEl) loadingEl.hidden = true;
             showAlert('Terjadi kendala saat memproses pembayaran melalui Midtrans.');
-            const btn = document.getElementById('btnPay');
-            btn.disabled = false;
-            btn.innerText = 'Coba Bayar Lagi';
+            showRetryButton('Coba Bayar Lagi');
         },
         onClose: function() {
-            showAlert('Jendela pembayaran ditutup sebelum transaksi tuntas. Klik "Lanjutkan Pembayaran" untuk menyelesaikan.', 'info');
-            const btn = document.getElementById('btnPay');
-            btn.disabled = false;
-            btn.innerText = 'Lanjutkan Pembayaran';
+            if (loadingEl) loadingEl.hidden = true;
+            showAlert('Sesi formulir pembayaran ditutup sebelum transaksi tuntas. Klik "Lanjutkan Pembayaran" untuk membuka kembali.', 'info');
+            showRetryButton('Lanjutkan Pembayaran');
         }
-    });
+    };
+
+    if (typeof window.snap.embed === 'function' && container) {
+        if (loadingEl) loadingEl.hidden = true;
+        if (btn) btn.hidden = true;
+        container.replaceChildren();
+        container.hidden = false;
+        window.snap.embed(token, Object.assign({ embedId: 'snap-container' }, callbacks));
+        return;
+    }
+
+    if (loadingEl) loadingEl.hidden = true;
+    showRetryButton('Bayar Sekarang');
+    window.snap.pay(token, callbacks);
 }
 
 function triggerPayment() {
+    const loadingEl = document.getElementById('snapLoadingState');
+    const container = document.getElementById('snap-container');
     const btn = document.getElementById('btnPay');
-    btn.disabled = true;
-    btn.innerText = 'Memuat Pembayaran...';
+
+    hideAlert();
+    if (loadingEl) loadingEl.hidden = false;
+    if (container) container.hidden = true;
+    if (btn) {
+        btn.disabled = true;
+        btn.innerText = 'Memuat Pembayaran...';
+    }
 
     if (snapToken && snapToken.trim() !== '') {
         payWithToken(snapToken);
@@ -334,9 +469,10 @@ function triggerPayment() {
         payWithToken(data.snap_token);
     })
     .catch(function(err) {
+        if (loadingEl) loadingEl.hidden = true;
+        if (container) container.hidden = true;
         showAlert(err.message || 'Terjadi kesalahan sistem.');
-        btn.disabled = false;
-        btn.innerText = 'Coba Bayar Lagi';
+        showRetryButton('Coba Bayar Lagi');
     });
 }
 

@@ -72,26 +72,22 @@ $data = mysqli_query($conn, "
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Data Pengiriman - Beautyland</title>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/global.css">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/sidebar.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/global.css?v=<?= @filemtime(__DIR__ . '/../assets/css/global.css') ?: '1' ?>">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/sidebar.css?v=<?= @filemtime(__DIR__ . '/../assets/css/sidebar.css') ?: '1' ?>">
     <style>
-        body{ font-family:'DM Sans',sans-serif; background:#fbf6f8; display:flex; }
-        .main{ flex:1; padding:40px; height:100vh; overflow-y:auto; }
-        .header{ margin-bottom:35px; }
-        .header h1{ font-family:'Playfair Display',serif; font-size:34px; color:#1a0a12; margin-bottom:8px; }
-        .header p{ color:#8a6070; font-size:14px; }
-        .card{ background:white; border-radius:24px; padding:28px; margin-bottom:25px; border:1px solid rgba(240,221,229,0.5); box-shadow:0 4px 15px rgba(0,0,0,0.03); }
-        .card-top{ display:flex; justify-content:space-between; align-items:center; margin-bottom:25px; }
-        .order-code{ font-size:22px; font-weight:700; color:#1a0a12; }
-        .status-badge{ padding:10px 16px; border-radius:12px; font-size:13px; font-weight:700; background:#fff0f5; color:#ff4f81; }
-        .info-box{ display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:25px; }
-        .info-item{ background:#fff8fb; padding:18px; border-radius:16px; }
-        .info-item span{ display:block; font-size:13px; color:#8a6070; margin-bottom:6px; }
-        .info-item strong{ color:#1a0a12; }
-        .form-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
-        .input-group label{ display:block; margin-bottom:8px; font-size:14px; font-weight:600; color:#1a0a12; }
-        .input-group input, .input-group select{ width:100%; padding:14px; border-radius:14px; border:1px solid #f0dde5; outline:none; font-family:'DM Sans',sans-serif; font-size:14px; }
-        .btn-simpan{ width:100%; margin-top:25px; padding:15px; border:none; border-radius:16px; background:#ff4f81; color:white; font-size:15px; font-weight:700; cursor:pointer; }
+        .card{ border-radius:18px; padding:26px; margin-bottom:22px; }
+        .card-top{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px; padding-bottom:14px; border-bottom:1px solid var(--divider-line); }
+        .order-code{ font-family:var(--font-body); font-size:16px; font-weight:700; color:var(--text-main); letter-spacing:0.02em; }
+        .status-badge{ padding:5px 13px; border-radius:999px; font-family:var(--font-body); font-size:12px; font-weight:600; background:var(--primary-soft-bg); color:var(--brand-primary); border:1px solid var(--border-rose); }
+        .info-box{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px; }
+        .info-item{ background:var(--surface-soft); border:1px solid var(--divider-line); padding:13px 16px; border-radius:12px; }
+        .info-item span{ display:block; font-family:var(--font-body); font-size:12px; color:var(--text-muted); margin-bottom:4px; }
+        .info-item strong{ color:var(--text-main); font-size:14px; }
+        .form-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+        .input-group label{ display:block; margin-bottom:6px; font-family:var(--font-body); font-size:13px; font-weight:600; color:var(--text-main); }
+        .input-group input, .input-group select{ width:100%; padding:11px 14px; border-radius:12px; border:1px solid var(--input-border); background:var(--surface-soft); outline:none; font-family:var(--font-body); font-size:14px; color:var(--text-main); }
+        .input-group select:focus{ border-color:var(--brand-primary); background:var(--surface-pure); }
+        .btn-simpan{ width:100%; margin-top:20px; padding:13px; border-radius:999px; font-size:14.5px; font-weight:600; cursor:pointer; }
     </style>
 </head>
 <body>
@@ -99,9 +95,11 @@ $data = mysqli_query($conn, "
 <?php require_once __DIR__ . '/../includes/sidebar_admin.php'; ?>
 
 <div class="main">
-    <div class="header">
-        <h1>Data Pengiriman</h1>
-        <p>Kelola pengiriman pesanan pelanggan</p>
+    <div class="topbar-modern">
+        <div class="header-text">
+            <h1>Data Pengiriman</h1>
+            <p>Kelola pengiriman pesanan pelanggan</p>
+        </div>
     </div>
 
     <?php if(mysqli_num_rows($data) > 0): ?>

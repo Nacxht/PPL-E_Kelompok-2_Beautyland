@@ -55,118 +55,90 @@ $top_produk = get_produk_terlaris($conn, 5);
   <title>Dashboard Pelanggan - Beautyland</title>
   
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/global.css">
-  <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/sidebar.css">
+  <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/global.css?v=<?= @filemtime(__DIR__ . '/../assets/css/global.css') ?: '1' ?>">
+  <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/sidebar.css?v=<?= @filemtime(__DIR__ . '/../assets/css/sidebar.css') ?: '1' ?>">
 
   <style>
-    body {
-      font-family: 'DM Sans', sans-serif;
-      background-color: #fbf6f8;
-      display: flex;
+    @media (min-width: 961px) {
+      .main {
+        padding: 20px 24px 24px;
+      }
+
+      .topbar-modern {
+        margin-bottom: 18px;
+        padding-bottom: 14px;
+      }
     }
 
-    .main {
-      flex: 1;
-      padding: 40px;
-      height: 100vh;
-      overflow-y: auto;
+    .stats-strip {
+      margin-bottom: 20px;
     }
 
-    .topbar-modern {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 35px;
+    .stat-item {
+      padding: 16px 22px;
     }
 
-    .header-text h1 {
-      font-family: 'Playfair Display', serif;
-      font-size: 28px;
-      color: #1a0a12;
-    }
-
-    /* CARDS STATISTIK */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 20px;
-      margin-bottom: 35px;
-    }
-
-    .stat-card {
-      background: white;
-      padding: 25px;
-      border-radius: 20px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.02);
-      border: 1px solid rgba(240, 221, 229, 0.4);
-    }
-
-    .stat-card h4 {
-      color: #8a6070;
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      margin-bottom: 10px;
-    }
-
-    .stat-card p {
-      font-size: 22px;
-      font-weight: 700;
-      color: #1a0a12;
-    }
-
-    /* 5 PRODUK TERLARIS */
+    /* 5 PRODUK TERLARIS (Open Editorial Flow) */
     .content-section {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 25px;
+      gap: 20px;
     }
 
     .box-card {
-      background: white;
-      padding: 30px;
-      border-radius: 24px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.02);
-      border: 1px solid rgba(240, 221, 229, 0.4);
+      padding: 22px 26px;
+      border-radius: 18px;
     }
 
     .card-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 20px;
+      margin-bottom: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--divider-line);
     }
 
     .card-header h3 {
-      font-family: 'Playfair Display', serif;
-      font-size: 20px;
-      color: #1a0a12;
+      font-family: var(--font-display);
+      font-size: 19.5px;
+      color: var(--text-main);
       margin-bottom: 0;
     }
 
     .card-header a {
-      color: #ff4f81;
+      color: var(--brand-primary);
       text-decoration: none;
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--primary-soft-bg);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .card-header a:hover {
+      background: var(--brand-primary);
+      color: #ffffff;
     }
 
     .product-list {
       display: flex;
       flex-direction: column;
-      gap: 14px;
     }
 
     .product-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 15px;
-      padding: 14px 16px;
-      border-radius: 15px;
-      background: #fdf8fa;
-      border: 1px solid #f4e2ea;
-      transition: background 0.2s;
+      gap: 14px;
+      padding: 11px 4px;
+      border-bottom: 1px solid var(--divider-line);
+    }
+
+    .product-item:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
     }
 
     .product-left {
@@ -177,13 +149,14 @@ $top_produk = get_produk_terlaris($conn, 5);
     }
 
     .bestseller-rank {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
-      background: #ffe5ec;
-      color: #ff4f81;
+      font-family: var(--font-body);
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text-secondary);
       font-weight: 700;
-      font-size: 13px;
+      font-size: 12.5px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -191,17 +164,17 @@ $top_produk = get_produk_terlaris($conn, 5);
     }
 
     .bestseller-rank.top-1 {
-      background: #ff4f81;
-      color: #ffffff;
+      background: var(--primary-soft-bg);
+      color: var(--brand-primary);
     }
 
     .product-item img {
-      width: 56px;
-      height: 56px;
-      border-radius: 12px;
+      width: 48px;
+      height: 48px;
+      border-radius: 11px;
       object-fit: cover;
-      background: #ffffff;
-      border: 1px solid #f0dde5;
+      background: var(--surface-soft);
+      border:1px solid var(--divider-line);
       flex-shrink: 0;
     }
 
@@ -210,57 +183,67 @@ $top_produk = get_produk_terlaris($conn, 5);
     }
 
     .product-info h5 {
-      font-size: 15px;
-      color: #1a0a12;
-      margin-bottom: 4px;
+      font-size: 14.5px;
+      color: var(--text-main);
+      margin-bottom: 2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .product-info .product-meta {
-      color: #8a6070;
+      color: var(--text-muted);
       font-size: 13px;
+      margin: 0;
     }
 
     .product-info .product-price {
-      color: #ff4f81;
+      color: var(--brand-primary);
       font-weight: 700;
     }
 
     .product-actions {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-shrink: 0;
     }
 
     .bestseller-sold {
       display: inline-block;
-      background: #eaffea;
-      color: #1e9e54;
-      padding: 4px 10px;
-      border-radius: 8px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-family: var(--font-body);
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
     }
 
     .btn-buy {
-      background: #ff7aa2;
-      color: white;
       text-decoration: none;
-      padding: 8px 16px;
-      border-radius: 10px;
+      padding: 7px 16px;
+      border-radius: 999px;
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 600;
       white-space: nowrap;
     }
 
     .empty-state {
       text-align: center;
-      padding: 25px 10px;
-      color: #8a6070;
+      padding: 28px 10px;
+      color: var(--text-muted);
       font-size: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .product-item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .product-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
     }
   </style>
 </head>
@@ -272,35 +255,34 @@ $top_produk = get_produk_terlaris($conn, 5);
     <div class="topbar-modern">
       <div class="header-text">
         <h1>Halo, <?= $nama_user; ?></h1>
-        <p style="color: #8a6070; font-size: 14px;">Mau cari skincare apa hari ini?</p>
+        <p>Mau cari skincare apa hari ini?</p>
       </div>
     </div>
 
-    <div class="stats-grid">
-     <div class="stat-card">
+    <div class="stats-strip">
+      <div class="stat-item">
         <h4>Di Keranjang</h4>
         <p><?= $total_keranjang; ?></p>
       </div>
-      <div class="stat-card">
+      <div class="stat-item">
         <h4>Total Pesanan</h4>
         <p><?= $total_pesanan; ?></p>
       </div>
-      <div class="stat-card">
+      <div class="stat-item">
         <h4>Pesanan Selesai</h4>
         <p><?= $pesanan_selesai; ?></p>
       </div>
-      <div class="stat-card">
+      <div class="stat-item">
         <h4>Total Belanja</h4>
-        <p style="color: #ff4f81;">Rp <?= number_format($total_belanja, 0, ',', '.'); ?></p>
+        <p style="color: var(--brand-primary);">Rp <?= number_format($total_belanja, 0, ',', '.'); ?></p>
       </div>
-      
     </div>
 
     <div class="content-section">
       <div class="box-card">
         <div class="card-header">
           <h3>5 Produk Terlaris</h3>
-          <a href="<?= BASE_URL ?>/pelanggan/produk_user.php">Lihat semua &rarr;</a>
+          <a href="<?= BASE_URL ?>/pelanggan/produk_user.php">Lihat semua</a>
         </div>
 
         <?php if (count($top_produk) > 0): ?>
@@ -312,7 +294,7 @@ $top_produk = get_produk_terlaris($conn, 5);
             ?>
               <div class="product-item">
                 <div class="product-left">
-                  <span class="bestseller-rank <?= $rank === 1 ? 'top-1' : ''; ?>">#<?= $rank; ?></span>
+                  <span class="bestseller-rank <?= $rank === 1 ? 'top-1' : ''; ?>"><?= $rank; ?></span>
                   <?php if ($has_img): ?>
                     <img src="<?= BASE_URL ?>/assets/gambar/<?= rawurlencode($img_file); ?>" alt="<?= htmlspecialchars($item['nama_produk'], ENT_QUOTES, 'UTF-8'); ?>">
                   <?php endif; ?>
@@ -320,7 +302,7 @@ $top_produk = get_produk_terlaris($conn, 5);
                     <h5><?= htmlspecialchars($item['nama_produk'], ENT_QUOTES, 'UTF-8'); ?></h5>
                     <p class="product-meta">
                       <span class="product-price">Rp <?= number_format($item['harga'], 0, ',', '.'); ?></span>
-                      &bull; Sisa stok: <?= $item['stok']; ?>
+                      — Sisa stok: <?= $item['stok']; ?>
                     </p>
                   </div>
                 </div>

@@ -34,139 +34,105 @@ if($search != ''){
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Katalog Produk - Beautyland</title>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/global.css">
-    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/sidebar.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/global.css?v=<?= @filemtime(__DIR__ . '/../assets/css/global.css') ?: '1' ?>">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/sidebar.css?v=<?= @filemtime(__DIR__ . '/../assets/css/sidebar.css') ?: '1' ?>">
 
     <style>
-        /* Reset & Dasar */
-        body {
-            font-family: 'DM Sans', sans-serif;
-            background-color: #fbf6f8;
-            display: flex;
-            margin: 0;
-        }
-
-        .main {
-            flex: 1;
-            padding: 40px;
-            height: 100vh;
-            overflow-y: auto;
-            box-sizing: border-box;
-        }
-
-        /* Header */
-        .topbar-modern {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 35px;
-            gap: 20px;
-        }
-
-        .header-text h1 {
-            font-family: 'Playfair Display', serif;
-            font-size: 30px;
-            color: #1a0a12;
-            margin-bottom: 6px;
-        }
-
-        .header-text p {
-            color: #8a6070;
-            font-size: 14px;
-            margin: 0;
-        }
-
         /* Search */
         .search-form {
             display: flex;
             align-items: center;
-            background: white;
-            border-radius: 18px;
-            padding: 6px;
-            width: 420px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+            width: 390px;
         }
 
         .search-form input {
             flex: 1;
             border: none;
             outline: none;
-            padding: 14px 18px;
+            padding: 11px 12px;
             font-size: 14px;
             background: transparent;
-            font-family: 'DM Sans', sans-serif;
-            color: #1a0a12;
+            font-family: var(--font-body);
+            color: var(--text-main);
         }
 
         .search-form button {
-            width: 50px;
-            height: 50px;
+            width: 42px;
+            height: 42px;
             border: none;
-            border-radius: 14px;
-            background: #ff4f81;
             color: white;
-            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             cursor: pointer;
-            transition: 0.3s;
+            flex-shrink: 0;
         }
 
         /* Grid Produk */
         .product-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-            gap: 25px;
+            grid-template-columns: repeat(auto-fill, minmax(min(245px, 100%), 1fr));
+            gap: 18px;
         }
 
         .product-card {
-            background: white;
-            border-radius: 22px;
-            padding: 15px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
-            border: 1px solid rgba(240, 221, 229, 0.4);
+            border-radius: 16px;
+            padding: 14px;
             display: flex;
             flex-direction: column;
-            transition: 0.3s;
         }
 
         .product-card img {
             width: 100%;
-            height: 220px;
+            height: 215px;
             object-fit: cover;
-            border-radius: 16px;
-            margin-bottom: 15px;
+            background: var(--surface-soft);
+            border-radius: 12px;
+            margin-bottom: 14px;
+            border: 1px solid var(--divider-line);
+            transition: transform 0.3s var(--ease-editorial);
+        }
+
+        .product-card:hover img {
+            transform: scale(1.015);
         }
 
         .product-card h4 {
-            font-size: 17px;
-            color: #1a0a12;
+            font-size: 16px;
+            color: var(--text-main);
             margin-bottom: 8px;
             font-weight: 600;
+            line-height: 1.35;
         }
 
         .product-meta {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 15px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--divider-line);
+            gap: 8px;
         }
 
         .price {
-            color: #ff4f81;
+            color: var(--brand-primary);
             font-weight: 700;
-            font-size: 17px;
+            font-size: 16.5px;
             margin: 0;
         }
 
         .stock {
-            font-size: 13px;
-            color: #8a6070;
+            font-family: var(--font-body);
+            font-size: 12.5px;
+            color: var(--text-muted);
             font-weight: 500;
         }
 
         /* Button */
         .action-buttons {
             display: flex;
-            gap: 12px;
+            gap: 8px;
             margin-top: auto;
         }
 
@@ -174,33 +140,54 @@ if($search != ''){
         .btn-keranjang, 
         .btn-disabled {
             width: 100%;
-            padding: 12px;
-            border-radius: 12px;
-            font-size: 14px;
+            padding: 10px 12px;
+            border-radius: 999px;
+            font-size: 13.5px;
             font-weight: 600;
             border: none;
             cursor: pointer;
-            font-family: 'DM Sans', sans-serif;
+            font-family: var(--font-body);
             text-align: center;
-            transition: 0.3s;
+            transition: all 0.2s var(--ease-editorial);
         }
 
         .btn-beli {
-            background: #ff4f81;
+            background: linear-gradient(135deg, var(--brand-rose), var(--brand-primary));
             color: white;
-            box-shadow: 0 4px 10px rgba(255, 79, 129, 0.25);
+            box-shadow: 0 4px 12px rgba(200, 50, 100, 0.20);
+        }
+
+        .btn-beli:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 18px rgba(200, 50, 100, 0.26);
         }
 
         .btn-keranjang {
-            background: white;
-            color: #ff4f81;
-            border: 1.5px solid #ff4f81;
+            background: var(--surface-soft);
+            color: var(--text-main);
+            border: 1px solid var(--input-border);
+        }
+
+        .btn-keranjang:hover {
+            background: var(--primary-soft-bg);
+            border-color: var(--border-rose);
+            color: var(--brand-primary);
         }
 
         .btn-disabled {
-            background: #eee;
-            color: #999;
+            background: var(--surface-muted);
+            color: var(--text-muted);
             cursor: not-allowed;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 48px 24px;
+            border-radius: 18px;
+            background: var(--surface-pure);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
         }
     </style>
 </head>
@@ -226,7 +213,7 @@ if($search != ''){
             <?php if(mysqli_num_rows($query) > 0): ?>
                 <?php while($row = mysqli_fetch_assoc($query)): ?>
                 <div class="product-card">
-                    <img src="<?= BASE_URL ?>/assets/gambar/<?= $row['gambar']; ?>" alt="<?= $row['nama_produk']; ?>">
+                    <img src="<?= BASE_URL ?>/assets/gambar/<?= rawurlencode((string)$row['gambar']); ?>" alt="<?= htmlspecialchars((string)$row['nama_produk'], ENT_QUOTES, 'UTF-8'); ?>">
                     <h4><?= $row['nama_produk']; ?></h4>
                     <div class="product-meta">
                         <p class="price">Rp <?= number_format($row['harga'], 0, ',', '.'); ?></p>

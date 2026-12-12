@@ -45,235 +45,150 @@ if($search != ''){
 
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/global.css">
-<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/sidebar.css">
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/global.css?v=<?= @filemtime(__DIR__ . '/../assets/css/global.css') ?: '1' ?>">
+<link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/sidebar.css?v=<?= @filemtime(__DIR__ . '/../assets/css/sidebar.css') ?: '1' ?>">
 
 <style>
-
-body{
-    font-family:'DM Sans',sans-serif;
-    background-color:#fbf6f8;
-    display:flex;
-}
-
-.main{
-    flex:1;
-    padding:40px;
-    height:100vh;
-    overflow-y:auto;
-}
-
-
-/* TOPBAR */
-.topbar-modern{
-    display:flex;
-    justify-content:space-between;
-    align-items:flex-start;
-    margin-bottom:30px;
-    gap:20px;
-}
-
-.header-text h1{
-    font-family:'Playfair Display',serif;
-    font-size:30px;
-    color:#1a0a12;
-    margin-bottom:6px;
-}
-
-.header-text p{
-    color:#8a6070;
-    font-size:14px;
-}
-
-
 /* ACTION */
 .header-actions{
     display:flex;
     align-items:center;
-    gap:15px;
+    gap:12px;
+    flex-wrap:wrap;
 }
-
 
 /* SEARCH BAR */
 .search-form{
     display:flex;
     align-items:center;
-    background:white;
-    border-radius:18px;
-    padding:6px;
-    width:420px;
-    box-shadow:0 4px 15px rgba(0,0,0,0.04);
+    width:360px;
 }
 
 .search-form input{
     flex:1;
     border:none;
     outline:none;
-    padding:14px 18px;
+    padding:10px 12px;
     font-size:14px;
     background:transparent;
-    font-family:'DM Sans',sans-serif;
-    color:#1a0a12;
+    font-family:var(--font-body);
+    color:var(--text-main);
 }
 
 .search-form button{
-    width:50px;
-    height:50px;
+    width:40px;
+    height:40px;
     border:none;
-    border-radius:14px;
-    background:#ff4f81;
     color:white;
-    font-size:18px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
     cursor:pointer;
-    transition:0.3s;
+    flex-shrink:0;
 }
-
-.search-form button:hover{
-    background:#e63e6d;
-    transform:scale(1.05);
-}
-
 
 /* BUTTON TAMBAH */
 .btn-add{
-    background:#ff4f81;
-    color:white;
     text-decoration:none;
-    padding:14px 20px;
-    border-radius:14px;
-    font-size:14px;
+    padding:11px 20px;
+    border-radius:999px;
+    font-size:13.5px;
     font-weight:600;
-    transition:0.3s;
     white-space:nowrap;
 }
 
-.btn-add:hover{
-    background:#e63e6d;
-}
-
-
 /* CARD */
 .card-box{
-    background:#ffffff;
-    border-radius:22px;
-    padding:30px;
-    box-shadow:0 4px 15px rgba(0,0,0,0.03);
+    border-radius:18px;
+    padding:24px 26px;
 }
 
 .card-header{
     display:flex;
     justify-content:space-between;
     align-items:center;
-    margin-bottom:20px;
+    margin-bottom:18px;
+    padding-bottom:12px;
+    border-bottom:1px solid var(--divider-line);
 }
 
 .card-header h3{
-    font-family:'Playfair Display',serif;
+    font-family:var(--font-display);
     font-size:20px;
-    color:#1a0a12;
-}
-
-
-/* TABLE */
-table{
-    width:100%;
-    border-collapse:collapse;
-}
-
-th{
-    text-align:left;
-    padding:15px 10px;
-    color:#a08892;
-    font-size:12px;
-    text-transform:uppercase;
-    letter-spacing:0.5px;
-    border-bottom:2px solid #f0f0f0;
+    color:var(--text-main);
 }
 
 td{
-    padding:16px 10px;
-    border-bottom:1px solid #f5f5f5;
+    padding:15px 14px;
     font-size:14px;
-    color:#444;
+    color:var(--text-secondary);
     vertical-align:middle;
 }
 
-tbody tr:hover{
-    background:#fcfcfc;
-}
-
-
 /* IMAGE */
 .product-img{
-    width:55px;
-    height:55px;
+    width:54px;
+    height:54px;
     border-radius:12px;
     object-fit:cover;
-    border:1px solid #eee;
+    border:1px solid var(--divider-line);
 }
-
 
 /* PRODUCT */
 .product-name{
     font-weight:600;
-    color:#1a0a12;
+    color:var(--text-main);
 }
-
 
 /* BADGE */
 .badge-stok{
-    background:#eaffea;
-    color:#2ecc71;
-    padding:7px 12px;
-    border-radius:8px;
-    font-size:12px;
+    padding:5px 12px;
+    border-radius:999px;
+    font-family:var(--font-body);
+    font-size:11px;
     font-weight:600;
     display:inline-block;
 }
 
-.badge-stok.tipis{
-    background:#fff5e6;
-    color:#f39c12;
-}
-
-
 /* BUTTON AKSI */
 .btn-action{
-    padding:8px 12px;
-    border-radius:8px;
+    padding:7px 14px;
+    border-radius:999px;
     font-size:12px;
     font-weight:600;
     text-decoration:none;
-    margin-right:5px;
-    transition:0.3s;
+    margin-right:6px;
+    display:inline-block;
+    transition:0.2s;
 }
 
 .btn-edit{
-    background:#fdf2f6;
-    color:#ff4f81;
+    background:var(--primary-soft-bg);
+    color:var(--brand-primary);
+    border:1px solid rgba(255,79,129,0.2);
 }
 
 .btn-edit:hover{
-    background:#ff4f81;
+    background:var(--brand-primary);
     color:white;
 }
 
 .btn-delete{
-    background:#fef2f2;
-    color:#ef4444;
+    background:var(--danger-soft-bg);
+    color:var(--danger-soft-text);
+    border:1px solid rgba(220,38,38,0.18);
 }
 
 .btn-delete:hover{
-    background:#ef4444;
+    background:#DC2626;
     color:white;
 }
-
 
 /* EMPTY */
 .empty{
     text-align:center;
     padding:40px;
-    color:#8a6070;
+    color:var(--text-muted);
 }
 
 </style>
@@ -289,7 +204,6 @@ tbody tr:hover{
     <div class="topbar-modern">
 
         <div class="header-text">
-
             <h1>Daftar Produk</h1>
 
             <p>
@@ -341,6 +255,7 @@ tbody tr:hover{
         </div>
 
 
+        <div class="table-responsive">
         <table>
 
             <thead>
@@ -379,7 +294,8 @@ tbody tr:hover{
                     <td>
 
                         <img
-                            src="<?= BASE_URL ?>/assets/gambar/<?= $row['gambar']; ?>"
+                            src="<?= BASE_URL ?>/assets/gambar/<?= rawurlencode((string)$row['gambar']); ?>"
+                            alt="<?= htmlspecialchars((string)$row['nama_produk'], ENT_QUOTES, 'UTF-8'); ?>"
                             class="product-img"
                         >
 
@@ -453,6 +369,7 @@ tbody tr:hover{
             </tbody>
 
         </table>
+        </div>
 
     </div>
 
