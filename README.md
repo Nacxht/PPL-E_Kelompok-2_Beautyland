@@ -132,6 +132,19 @@ Jalankan skrip pengujian berikut dari root folder proyek:
 
 ---
 
+## Artefak & Tautan Proyek
+
+| No | Artefak | Keterangan | Tautan |
+|---|---|---|---|
+| 1 | Repositori kode | GitHub/GitLab berisi README dan riwayat commit/PR | [https://github.com/Nacxht/PPL-E_Kelompok-2_Beautyland](https://github.com/Nacxht/PPL-E_Kelompok-2_Beautyland) |
+| 2 | Board Agile | Trello/monday.com/Jira (dosen sebagai member/observer) | [https://github.com/users/Nacxht/projects/5](https://github.com/users/Nacxht/projects/5) |
+| 3 | Workspace komunikasi | Slack/Discord/Teams (undangan dosen) | [https://discord.gg/tjpPqJVv2a](https://discord.gg/tjpPqJVv2a) |
+| 4 | Catatan sprint | Catatan planning, review, dan retrospektif (Wiki GitHub/Google Drive) | [https://s.id/Ws36a](https://s.id/Ws36a) |
+| 5 | Aplikasi | URL aplikasi (jika di-deploy) atau video demo singkat | [https://beautyland.zexn.my.id](https://beautyland.zexn.my.id) |
+| 6 | Video iklan/branding | Tautan YouTube (Public/Unlisted) | [https://youtu.be/1uUvP7furcA](https://youtu.be/1uUvP7furcA) |
+
+---
+
 ## Daftar Anggota Beserta Perannya
 
 | Peran | Penanggung Jawab | Dibantu Oleh |
