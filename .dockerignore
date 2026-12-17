@@ -1,0 +1,14 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+vendor/
+node_modules/
+*.log
+tests/
+docs/
+README.md
+AGENTS.md
+backlog-tracker.md
+database/migrate.ps1
