@@ -140,7 +140,7 @@ Jalankan skrip pengujian berikut dari root folder proyek:
 | 2 | Board Agile | Github Project | [https://github.com/users/Nacxht/projects/5](https://github.com/users/Nacxht/projects/5) |
 | 3 | Workspace komunikasi | Discord (tautan undangan) | [https://discord.gg/tjpPqJVv2a](https://discord.gg/tjpPqJVv2a) |
 | 4 | Catatan sprint | Catatan planning, review, dan retrospektif (Google Drive: Spreadsheet) | [https://s.id/Ws36a](https://s.id/Ws36a) |
-| 5 | Aplikasi | URL aplikasi | [https://beautyland.zexn.my.id](https://beautyland.zexn.my.id) |
+| 5 | Aplikasi | URL aplikasi | [https://beautyland.proyeksainsdata.my.id/](https://beautyland.proyeksainsdata.my.id/) |
 | 6 | Video iklan/branding | Tautan YouTube | [https://youtu.be/1uUvP7furcA](https://youtu.be/1uUvP7furcA) |
 
 ---

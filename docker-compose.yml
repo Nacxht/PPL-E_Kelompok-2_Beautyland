@@ -22,17 +22,18 @@ services:
       - "${DB_PORT:-8073}:3306"
     environment:
       MARIADB_DATABASE: ${DB_NAME:-beautyland}
-      MARIADB_USER: ${DB_USER:-beautyland}
+      MARIADB_USER: ${DB_APP_USER:-beautyland}
       MARIADB_PASSWORD: ${DB_PASS:-beautyland123}
-      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-beautyland_root123}
+      MARIADB_ROOT_PASSWORD: ${DB_PASS:-beautyland123}
     volumes:
       - db_data:/var/lib/mysql
       - ./database/migrations:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 30s
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 10
 
   cron:
     build:
